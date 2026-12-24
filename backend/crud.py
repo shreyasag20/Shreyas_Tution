@@ -305,8 +305,14 @@ def list_enrollments(
     params: list[Any] = []
 
     if search and search.strip():
-        query += " AND LOWER(e.student_name) LIKE ?"
-        params.append(f"%{search.strip().lower()}%")
+        pattern = f"%{search.strip().lower()}%"
+        query += (
+            " AND (LOWER(e.student_name) LIKE ? "
+            "OR LOWER(e.phone) LIKE ? "
+            "OR LOWER(COALESCE(e.email, '')) LIKE ? "
+            "OR LOWER(e.subject) LIKE ?)"
+        )
+        params.extend([pattern, pattern, pattern, pattern])
 
     if subject and subject.strip():
         query += " AND LOWER(e.subject) = ?"

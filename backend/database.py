@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Generator
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_DB_PATH = BASE_DIR / "data" / "tuition_manager.db"
+DEFAULT_DB_PATH = BASE_DIR / "tuition.db"
 
 
 def get_db_path() -> Path:

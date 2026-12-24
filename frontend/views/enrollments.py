@@ -35,8 +35,8 @@ def render(client: TuitionAPIClient) -> None:
         f1, f2, f3, f4, f5, f6 = st.columns([1.8, 1.1, 1.3, 1.0, 1.1, 0.9])
         with f1:
             search_query = st.text_input(
-                "Search by student name",
-                placeholder="Type student name...",
+                "Search (name, phone, email, subject)",
+                placeholder="Search any key field...",
             )
         with f2:
             subject_filter = st.selectbox("Subject", ["All"] + subjects)

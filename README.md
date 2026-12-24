@@ -123,7 +123,7 @@ source venv/bin/activate
 
 ## How to Run FastAPI
 
-Start the FastAPI backend server (automatically creates and seeds `data/tuition_manager.db` on startup):
+Start the FastAPI backend server (automatically creates and seeds `tuition.db` on startup):
 
 ```powershell
 .\venv\Scripts\uvicorn.exe backend.main:app --reload --host 127.0.0.1 --port 8000
@@ -149,7 +149,7 @@ By default, Streamlit connects to `http://127.0.0.1:8000` (configurable via the 
 
 ## Database Information
 
-- **Engine:** SQLite (`data/tuition_manager.db`, overridable via `TUITION_DB_PATH`).
+- **Engine:** SQLite (`tuition.db`, overridable via `TUITION_DB_PATH`).
 - **Foreign Keys:** Enforced on every connection via `PRAGMA foreign_keys = ON;`, with `PRAGMA busy_timeout = 10000;` and `BEGIN IMMEDIATE` transactions for atomic seat-limit checks.
 - **Tables:**
   1. `batches` (`id`, `batch_name` UNIQUE, `subject`, `seat_limit > 0`, `start_time`)
@@ -187,7 +187,7 @@ By default, Streamlit connects to `http://127.0.0.1:8000` (configurable via the 
 
 ## Screenshots
 
-*(Add screenshots of the running Streamlit UI here after launching the app locally, e.g. `docs/screenshots/dashboard.png`, `docs/screenshots/enrollments.png`, `docs/screenshots/reports.png`.)*
+![Tuition Class Enrollment Manager UI](docs/screenshots/app_preview.png)
 
 - **Executive Dashboard:** KPI cards, Plotly charts, capacity alerts, and fee summary.
 - **Student Enrollments & Details:** Searchable/filterable table, CSV export, and Student Details profile page.

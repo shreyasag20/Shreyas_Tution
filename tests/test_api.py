@@ -201,12 +201,16 @@ def test_seat_limit_enforcement_and_seat_release(client: TestClient) -> None:
 
 def test_enrollment_search_filter_and_delete(client: TestClient) -> None:
     """Verify search by student name, filtering by subject/batch/status, and deletion."""
-    # Search by name
+    # Search by name, phone, email, and subject
     search_resp = client.get("/enrollments", params={"search": "aarav"})
     assert search_resp.status_code == 200
     results = search_resp.json()
     assert len(results) == 1
     assert results[0]["student_name"] == "Aarav Sharma"
+
+    assert len(client.get("/enrollments", params={"search": "9876501234"}).json()) == 1
+    assert len(client.get("/enrollments", params={"search": "rohan.verma@"}).json()) == 1
+    assert len(client.get("/enrollments", params={"search": "physics"}).json()) == 1
 
     # Filter by subject and status
     filter_resp = client.get(
