@@ -37,7 +37,7 @@ def render(client: TuitionAPIClient) -> None:
                     "occupancy_percent": "Occupancy (%)",
                 }
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
         for b in batches:

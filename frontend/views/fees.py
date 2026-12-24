@@ -55,7 +55,7 @@ def render(client: TuitionAPIClient) -> None:
                     "Fee Status": overall,
                 }
             )
-        st.dataframe(pd.DataFrame(summary_display), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(summary_display), width="stretch", hide_index=True)
         st.divider()
 
     col_form, col_list = st.columns([1, 1.45], gap="large")
@@ -129,7 +129,7 @@ def render(client: TuitionAPIClient) -> None:
                         "payment_status": "Status",
                     }
                 ),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 

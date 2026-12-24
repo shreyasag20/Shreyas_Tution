@@ -22,7 +22,7 @@ def render(client: TuitionAPIClient) -> None:
             value=current_url,
             help="All Streamlit operations communicate with this FastAPI REST API.",
         )
-        col1, col2 = st.columns([1, 3])
+        col1, col2 = st.columns([1.8, 2.2])
         with col1:
             save_clicked = st.form_submit_button("Save & Test Connection", type="primary")
 

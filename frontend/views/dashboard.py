@@ -59,7 +59,7 @@ def _render_status_pie(stats: dict[str, Any]) -> None:
         },
     )
     fig.update_traces(textposition="inside", textinfo="percent+value")
-    st.plotly_chart(_style_plotly_fig(fig), use_container_width=True)
+    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
 
 
 def _render_subject_bar(stats: dict[str, Any]) -> None:
@@ -86,7 +86,7 @@ def _render_subject_bar(stats: dict[str, Any]) -> None:
             name="Currently Enrolled" if t.name == "enrolled_count" else "Total Students"
         )
     )
-    st.plotly_chart(_style_plotly_fig(fig), use_container_width=True)
+    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
 
 
 def _render_monthly_admissions_line(stats: dict[str, Any]) -> None:
@@ -108,7 +108,7 @@ def _render_monthly_admissions_line(stats: dict[str, Any]) -> None:
         line=dict(color=NAVY_PRIMARY, width=3),
         marker=dict(color=SKY_ACCENT, size=9, line=dict(color=NAVY_PRIMARY, width=1.5)),
     )
-    st.plotly_chart(_style_plotly_fig(fig), use_container_width=True)
+    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
 
 
 def _render_batch_occupancy_chart(stats: dict[str, Any]) -> None:
@@ -136,7 +136,7 @@ def _render_batch_occupancy_chart(stats: dict[str, Any]) -> None:
         ]
     )
     fig.update_layout(barmode="stack", xaxis_title="Batch", yaxis_title="Seats")
-    st.plotly_chart(_style_plotly_fig(fig), use_container_width=True)
+    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
 
 
 def render(client: TuitionAPIClient) -> None:
@@ -148,19 +148,19 @@ def render(client: TuitionAPIClient) -> None:
     # Quick Action Navigation Bar
     qa1, qa2, qa3, qa4 = st.columns(4)
     with qa1:
-        if st.button("➕ Add Enrollment", type="primary", use_container_width=True):
+        if st.button("➕ Add Enrollment", type="primary", width="stretch"):
             st.session_state["nav_page"] = "Add Enrollment"
             st.rerun()
     with qa2:
-        if st.button("👥 View Enrollments", use_container_width=True):
+        if st.button("👥 View Enrollments", width="stretch"):
             st.session_state["nav_page"] = "Student Enrollments"
             st.rerun()
     with qa3:
-        if st.button("💳 Record Payment", use_container_width=True):
+        if st.button("💳 Record Payment", width="stretch"):
             st.session_state["nav_page"] = "Fee Management"
             st.rerun()
     with qa4:
-        if st.button("🔄 Refresh Data", use_container_width=True):
+        if st.button("🔄 Refresh Data", width="stretch"):
             st.rerun()
 
     try:
@@ -328,15 +328,15 @@ def render(client: TuitionAPIClient) -> None:
                 st.markdown(
                     f"""
                     <div class="saas-card" style="padding:0.85rem 1.05rem;margin-bottom:0.55rem;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                            <div style="min-width:0;">
                                 <strong>#{item['id']} · {html.escape(item['student_name'])}</strong>
                                 <div style="font-size:0.82rem;color:#64748B;">
                                     {html.escape(item['subject'])} · {html.escape(item.get('batch_name') or '')}
                                     · 📞 {html.escape(item['phone'])}
                                 </div>
                             </div>
-                            <div style="text-align:right;">
+                            <div style="text-align:right;white-space:nowrap;flex-shrink:0;">
                                 {badge}
                                 <div style="font-size:0.8rem;color:#475569;margin-top:0.25rem;">
                                     ₹{item['fee']:,.2f} · {html.escape(item['enrollment_date'])}

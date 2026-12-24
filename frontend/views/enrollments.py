@@ -99,16 +99,16 @@ def render(client: TuitionAPIClient) -> None:
         return
 
     # CSV Export Bar (All vs Filtered)
-    exp1, exp2, exp3 = st.columns([1.2, 1.2, 2.6])
+    exp1, exp2, exp3 = st.columns([1.5, 1.5, 2.0])
     with exp1:
         try:
             all_csv = client.export_enrollments_csv()
             st.download_button(
-                "⬇️ Export All Students (CSV)",
+                "⬇️ Export All (CSV)",
                 data=all_csv,
                 file_name="all_student_enrollments.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
             )
         except APIClientError as exc:
             st.error(f"Export error: {exc}")
@@ -129,7 +129,7 @@ def render(client: TuitionAPIClient) -> None:
                 data=filtered_csv,
                 file_name="filtered_student_enrollments.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
             )
         except APIClientError as exc:
             st.error(f"Export error: {exc}")
@@ -169,7 +169,7 @@ def render(client: TuitionAPIClient) -> None:
                 "remarks": "Remarks",
             }
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 

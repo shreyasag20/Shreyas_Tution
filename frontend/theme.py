@@ -322,12 +322,10 @@ def inject_custom_css() -> None:
 def render_page_header(title: str, subtitle: str) -> None:
     """Render a consistent navy-to-sky-blue SaaS header banner."""
     st.markdown(
-        f"""
-        <div class="page-header">
-            <h1>{html.escape(title)}</h1>
-            <p>{html.escape(subtitle)}</p>
-        </div>
-        """,
+        f'<div class="page-header">'
+        f"<h1>{html.escape(title)}</h1>"
+        f"<p>{html.escape(subtitle)}</p>"
+        f"</div>",
         unsafe_allow_html=True,
     )
 
@@ -343,16 +341,14 @@ def render_kpi_card(
     sub_html = f'<div class="kpi-sub">{html.escape(subtext)}</div>' if subtext else ""
     icon_html = f'<span class="kpi-icon">{html.escape(icon)}</span>' if icon else ""
     st.markdown(
-        f"""
-        <div class="saas-card" style="border-top: 3px solid {accent_color};">
-            <div class="kpi-header">
-                <div class="kpi-label">{html.escape(label)}</div>
-                {icon_html}
-            </div>
-            <div class="kpi-value">{html.escape(value)}</div>
-            {sub_html}
-        </div>
-        """,
+        f'<div class="saas-card" style="border-top: 3px solid {accent_color};">'
+        f'<div class="kpi-header">'
+        f'<div class="kpi-label">{html.escape(label)}</div>'
+        f"{icon_html}"
+        f"</div>"
+        f'<div class="kpi-value">{html.escape(value)}</div>'
+        f"{sub_html}"
+        f"</div>",
         unsafe_allow_html=True,
     )
 

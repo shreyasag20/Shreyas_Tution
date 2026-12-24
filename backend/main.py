@@ -56,6 +56,16 @@ async def business_rule_handler(_: Request, exc: BusinessRuleError) -> JSONRespo
     )
 
 
+@app.get("/", include_in_schema=False)
+def root() -> dict[str, str]:
+    """Root endpoint pointing to API documentation and health check."""
+    return {
+        "message": "Tuition Class Enrollment Manager API",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health", tags=["Health"], summary="Health check")
 def health_check() -> dict[str, str]:
     """Basic health check endpoint."""

@@ -17,13 +17,13 @@ def render(client: TuitionAPIClient) -> None:
         "Inspect complete student profile, batch assignment, fee balance, and payment history.",
     )
 
-    nav_col1, nav_col2, _ = st.columns([1.2, 1.2, 3])
+    nav_col1, nav_col2, _ = st.columns([1.5, 1.7, 2.3])
     with nav_col1:
-        if st.button("← Back to Enrollments", use_container_width=True):
+        if st.button("← Back to Enrollments", width="stretch"):
             st.session_state["nav_page"] = "Student Enrollments"
             st.rerun()
     with nav_col2:
-        if st.button("💳 Go to Fee Management", use_container_width=True):
+        if st.button("💳 Go to Fee Management", width="stretch"):
             st.session_state["nav_page"] = "Fee Management"
             st.rerun()
 
@@ -128,6 +128,6 @@ def render(client: TuitionAPIClient) -> None:
                     "payment_status": "Status",
                 }
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )

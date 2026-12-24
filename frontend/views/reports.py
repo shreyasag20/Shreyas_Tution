@@ -19,7 +19,7 @@ def render(client: TuitionAPIClient) -> None:
     )
 
     # Date-based filtering bar
-    d1, d2, d3 = st.columns([1.3, 1.2, 1.2])
+    d1, d2, d3 = st.columns([1.8, 1.2, 1.2])
     with d1:
         use_date_filter = st.checkbox("Filter reports by enrollment date", value=False)
     start_date_str = None
@@ -69,7 +69,7 @@ def render(client: TuitionAPIClient) -> None:
             with b3:
                 render_kpi_card("Available Seats", str(total_avail), "Remaining open seats")
 
-            st.dataframe(batch_df, use_container_width=True, hide_index=True)
+            st.dataframe(batch_df, width="stretch", hide_index=True)
             st.bar_chart(batch_df.set_index("batch_name")[["enrolled_count", "available_seats"]])
             st.download_button(
                 "⬇️ Download Batch Occupancy Report (CSV)",
@@ -84,7 +84,7 @@ def render(client: TuitionAPIClient) -> None:
         if subj_df.empty:
             st.info("No subject enrollment records found for the selected date range.")
         else:
-            st.dataframe(subj_df, use_container_width=True, hide_index=True)
+            st.dataframe(subj_df, width="stretch", hide_index=True)
             fig = px.bar(
                 subj_df,
                 x="subject",
@@ -95,7 +95,7 @@ def render(client: TuitionAPIClient) -> None:
                     "active_enrollments": SKY_ACCENT,
                 },
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             st.download_button(
                 "⬇️ Download Subject-wise Report (CSV)",
                 data=subj_df.to_csv(index=False).encode("utf-8"),
@@ -109,7 +109,7 @@ def render(client: TuitionAPIClient) -> None:
         if status_df.empty:
             st.info("No student status records found for the selected date range.")
         else:
-            st.dataframe(status_df, use_container_width=True, hide_index=True)
+            st.dataframe(status_df, width="stretch", hide_index=True)
             fig = px.pie(
                 status_df,
                 names="status",
@@ -122,7 +122,7 @@ def render(client: TuitionAPIClient) -> None:
                     "Dropped": "#DC2626",
                 },
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             st.download_button(
                 "⬇️ Download Student Status Report (CSV)",
                 data=status_df.to_csv(index=False).encode("utf-8"),
@@ -148,7 +148,7 @@ def render(client: TuitionAPIClient) -> None:
             with f3:
                 render_kpi_card("Total Balance Due", f"₹{total_due_sum:,.2f}")
 
-            st.dataframe(fee_df, use_container_width=True, hide_index=True)
+            st.dataframe(fee_df, width="stretch", hide_index=True)
             st.download_button(
                 "⬇️ Download Fee Collection Report (CSV)",
                 data=fee_df.to_csv(index=False).encode("utf-8"),
@@ -180,7 +180,7 @@ def render(client: TuitionAPIClient) -> None:
                     file_name="all_students.csv",
                     mime="text/csv",
                     type="primary",
-                    use_container_width=True,
+                    width="stretch",
                 )
             except APIClientError as exc:
                 st.error(f"Could not prepare export: {exc}")
@@ -199,7 +199,7 @@ def render(client: TuitionAPIClient) -> None:
                     data=filt_bytes,
                     file_name="filtered_students.csv",
                     mime="text/csv",
-                    use_container_width=True,
+                    width="stretch",
                 )
             except APIClientError as exc:
                 st.error(f"Could not prepare filtered export: {exc}")
