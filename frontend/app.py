@@ -33,6 +33,9 @@ st.set_page_config(
 
 inject_custom_css()
 
+if "flash_toast" in st.session_state:
+    st.toast(st.session_state.pop("flash_toast"), icon="✅")
+
 if "api_base_url" not in st.session_state:
     st.session_state["api_base_url"] = DEFAULT_API_URL
 

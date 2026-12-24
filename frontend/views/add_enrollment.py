@@ -89,7 +89,11 @@ def render(client: TuitionAPIClient) -> None:
                 unsafe_allow_html=True,
             )
             student_name = st.text_input("Student Full Name *", placeholder="e.g. Ananya Rao")
-            phone = st.text_input("Phone Number *", placeholder="e.g. 9876543210")
+            phone = st.text_input(
+                "Phone Number *",
+                placeholder="e.g. 9876543210",
+                help="7–15 digits; spaces, hyphens, or leading '+' allowed.",
+            )
             email = st.text_input("Email Address", placeholder="e.g. ananya@example.com")
             remarks = st.text_area("Remarks", placeholder="Optional academic or schedule notes...")
 
@@ -106,6 +110,9 @@ def render(client: TuitionAPIClient) -> None:
 
         submitted = st.form_submit_button("Complete Enrollment", type="primary")
         if submitted:
+            if not student_name.strip() or not phone.strip() or not subject.strip():
+                st.error("Please fill in all mandatory fields: Student Name, Phone Number, and Subject.")
+                return
             payload = {
                 "student_name": student_name,
                 "phone": phone,
@@ -120,6 +127,7 @@ def render(client: TuitionAPIClient) -> None:
             try:
                 with st.spinner("Validating seat availability and saving enrollment..."):
                     created = client.create_enrollment(payload)
+                st.toast(f"Enrolled {created['student_name']} (#{created['id']})!", icon="✅")
                 st.success(
                     f"Enrolled '{created['student_name']}' into {created.get('batch_name', '')} "
                     f"(ID #{created['id']})."

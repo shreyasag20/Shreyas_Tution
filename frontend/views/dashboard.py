@@ -35,6 +35,7 @@ def _style_plotly_fig(fig: go.Figure, height: int = 320) -> go.Figure:
         plot_bgcolor="#FFFFFF",
         font=dict(family="Inter, sans-serif", color="#0F172A", size=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        transition={"duration": 350, "easing": "cubic-in-out"},
     )
     fig.update_xaxes(showgrid=False, linecolor="#E2E8F0")
     fig.update_yaxes(gridcolor="#F1F5F9", zerolinecolor="#E2E8F0")

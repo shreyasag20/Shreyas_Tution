@@ -148,7 +148,7 @@ def render(client: TuitionAPIClient) -> None:
                                     "payment_status": payment_status,
                                 }
                             )
-                        st.success(f"Payment #{created['id']} recorded successfully.")
+                        st.session_state["flash_toast"] = f"Recorded payment #{created['id']} (₹{amount:,.2f})."
                         st.rerun()
                     except APIClientError as exc:
                         st.error(f"Failed to record payment: {exc}")
@@ -217,18 +217,32 @@ def render(client: TuitionAPIClient) -> None:
                                     sel_pay["id"],
                                     {"amount": float(new_amt), "payment_status": new_stat},
                                 )
-                            st.success("Payment updated.")
+                            st.session_state["flash_toast"] = f"Updated payment #{sel_pay['id']}."
                             st.rerun()
                         except APIClientError as exc:
                             st.error(f"Update failed: {exc}")
             with u2:
+                @st.dialog("Confirm Payment Deletion")
+                def _confirm_delete_payment_dialog() -> None:
+                    st.warning(
+                        f"Delete payment **#{sel_pay['id']}** (₹{sel_pay['amount']:,.2f} for "
+                        f"{sel_pay.get('student_name', 'student')})?"
+                    )
+                    c_yes, c_no = st.columns(2)
+                    with c_yes:
+                        if st.button("Yes, Delete", type="primary", width="stretch"):
+                            try:
+                                with st.spinner("Deleting payment..."):
+                                    client.delete_payment(sel_pay["id"])
+                                st.session_state["flash_toast"] = f"Deleted payment #{sel_pay['id']}."
+                                st.rerun()
+                            except APIClientError as exc:
+                                st.error(f"Delete failed: {exc}")
+                    with c_no:
+                        if st.button("Cancel", width="stretch"):
+                            st.rerun()
+
                 st.write("")
-                confirm_pay_del = st.checkbox(f"Confirm delete #{sel_pay['id']}")
-                if st.button("Delete Payment", disabled=not confirm_pay_del):
-                    try:
-                        with st.spinner("Deleting payment..."):
-                            client.delete_payment(sel_pay["id"])
-                        st.success("Payment deleted.")
-                        st.rerun()
-                    except APIClientError as exc:
-                        st.error(f"Delete failed: {exc}")
+                st.write("")
+                if st.button("🗑️ Delete Payment", width="stretch"):
+                    _confirm_delete_payment_dialog()

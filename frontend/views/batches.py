@@ -93,20 +93,23 @@ def render(client: TuitionAPIClient) -> None:
             seat_limit = st.number_input("Maximum Seat Capacity *", min_value=1, value=20, step=1)
             start_time = st.text_input("Start Time *", placeholder="e.g. 09:00 AM")
             if st.form_submit_button("Create Batch", type="primary"):
-                try:
-                    with st.spinner("Creating batch..."):
-                        created = client.create_batch(
-                            {
-                                "batch_name": batch_name,
-                                "subject": subject,
-                                "seat_limit": int(seat_limit),
-                                "start_time": start_time,
-                            }
-                        )
-                    st.success(f"Batch '{created['batch_name']}' created (ID #{created['id']}).")
-                    st.rerun()
-                except APIClientError as exc:
-                    st.error(f"Create failed: {exc}")
+                if not batch_name.strip() or not subject.strip() or not start_time.strip():
+                    st.error("Please fill in Batch Name, Subject, and Start Time.")
+                else:
+                    try:
+                        with st.spinner("Creating batch..."):
+                            created = client.create_batch(
+                                {
+                                    "batch_name": batch_name,
+                                    "subject": subject,
+                                    "seat_limit": int(seat_limit),
+                                    "start_time": start_time,
+                                }
+                            )
+                        st.session_state["flash_toast"] = f"Created batch '{created['batch_name']}'."
+                        st.rerun()
+                    except APIClientError as exc:
+                        st.error(f"Create failed: {exc}")
 
     with col_manage:
         st.markdown('<div class="section-title">Edit or Delete Batch</div>', unsafe_allow_html=True)
@@ -137,18 +140,30 @@ def render(client: TuitionAPIClient) -> None:
                                 "start_time": upd_time,
                             },
                         )
-                    st.success("Batch updated successfully.")
+                    st.session_state["flash_toast"] = f"Updated batch '{upd_name}'."
                     st.rerun()
                 except APIClientError as exc:
                     st.error(f"Update failed: {exc}")
 
-        with st.expander("Danger Zone: Delete Selected Batch"):
-            confirm = st.checkbox(f"Confirm deletion of '{selected['batch_name']}'")
-            if st.button("Delete Batch", disabled=not confirm):
-                try:
-                    with st.spinner("Deleting batch..."):
-                        client.delete_batch(selected["id"])
-                    st.success("Batch deleted.")
+        @st.dialog("Confirm Batch Deletion")
+        def _confirm_delete_batch_dialog() -> None:
+            st.warning(
+                f"Delete batch **{selected['batch_name']}** (#{selected['id']})? "
+                "Batches with existing enrollments cannot be deleted."
+            )
+            c_yes, c_no = st.columns(2)
+            with c_yes:
+                if st.button("Yes, Delete", type="primary", width="stretch"):
+                    try:
+                        with st.spinner("Deleting batch..."):
+                            client.delete_batch(selected["id"])
+                        st.session_state["flash_toast"] = f"Deleted batch '{selected['batch_name']}'."
+                        st.rerun()
+                    except APIClientError as exc:
+                        st.error(f"Delete failed: {exc}")
+            with c_no:
+                if st.button("Cancel", width="stretch"):
                     st.rerun()
-                except APIClientError as exc:
-                    st.error(f"Delete failed: {exc}")
+
+        if st.button("🗑️ Delete Batch", width="stretch"):
+            _confirm_delete_batch_dialog()

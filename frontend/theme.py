@@ -184,6 +184,24 @@ def inject_custom_css() -> None:
             div[data-testid="stProgress"] > div > div > div > div {{
                 background: linear-gradient(90deg, {PRIMARY_NAVY}, {ACCENT_INDIGO});
                 border-radius: 999px;
+                transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            }}
+
+            /* Keyboard accessibility focus rings */
+            button:focus-visible,
+            input:focus-visible,
+            select:focus-visible,
+            textarea:focus-visible,
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label:focus-within {{
+                outline: 2px solid {ACCENT_INDIGO} !important;
+                outline-offset: 2px !important;
+            }}
+
+            @media (prefers-reduced-motion: reduce) {{
+                *, *::before, *::after {{
+                    animation-duration: 0.01ms !important;
+                    transition-duration: 0.01ms !important;
+                }}
             }}
 
             /* Buttons */

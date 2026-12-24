@@ -243,24 +243,38 @@ def render(client: TuitionAPIClient) -> None:
                 try:
                     with st.spinner("Updating status..."):
                         client.update_enrollment_status(selected["id"], new_status)
-                    st.success(f"Status updated to {new_status}.")
+                    st.session_state["flash_toast"] = (
+                        f"Updated {selected['student_name']} to {new_status}."
+                    )
                     st.rerun()
                 except APIClientError as exc:
                     st.error(f"Could not update status: {exc}")
 
-        st.markdown("<div style='height:0.6rem'></div>", unsafe_allow_html=True)
-        with st.expander("Danger Zone: Delete Enrollment"):
-            confirm_del = st.checkbox(
-                f"Confirm deletion of {selected['student_name']} (#{selected['id']})"
+        @st.dialog("Confirm Enrollment Deletion")
+        def _confirm_delete_enrollment_dialog() -> None:
+            st.warning(
+                f"Are you sure you want to permanently delete **{selected['student_name']}** "
+                f"(Enrollment #{selected['id']}) and all associated fee payment records?"
             )
-            if st.button("Delete Enrollment", disabled=not confirm_del):
-                try:
-                    with st.spinner("Deleting enrollment..."):
-                        client.delete_enrollment(selected["id"])
-                    st.success("Enrollment deleted.")
+            c_yes, c_no = st.columns(2)
+            with c_yes:
+                if st.button("Yes, Delete", type="primary", width="stretch"):
+                    try:
+                        with st.spinner("Deleting enrollment..."):
+                            client.delete_enrollment(selected["id"])
+                        st.session_state["flash_toast"] = (
+                            f"Deleted enrollment #{selected['id']} ({selected['student_name']})."
+                        )
+                        st.rerun()
+                    except APIClientError as exc:
+                        st.error(f"Delete failed: {exc}")
+            with c_no:
+                if st.button("Cancel", width="stretch"):
                     st.rerun()
-                except APIClientError as exc:
-                    st.error(f"Delete failed: {exc}")
+
+        st.markdown("<div style='height:0.6rem'></div>", unsafe_allow_html=True)
+        if st.button("🗑️ Delete Enrollment", width="stretch"):
+            _confirm_delete_enrollment_dialog()
 
     with col_edit:
         with st.form("edit_enrollment_form"):
@@ -316,7 +330,9 @@ def render(client: TuitionAPIClient) -> None:
                 try:
                     with st.spinner("Saving changes..."):
                         client.update_enrollment(selected["id"], payload)
-                    st.success("Enrollment updated successfully.")
+                    st.session_state["flash_toast"] = (
+                        f"Saved changes for {student_name}."
+                    )
                     st.rerun()
                 except APIClientError as exc:
                     st.error(f"Update failed: {exc}")
