@@ -1,4 +1,4 @@
-"""Fee Management view: record, filter, update, and delete fee payments."""
+"""EDUVANCE Fee Management: financial dashboard, partial payments, and history."""
 
 from __future__ import annotations
 
@@ -8,7 +8,15 @@ import pandas as pd
 import streamlit as st
 
 from frontend.api_client import APIClientError, TuitionAPIClient
-from frontend.theme import render_page_header
+from frontend.theme import (
+    DANGER,
+    PRIMARY_NAVY,
+    SUCCESS,
+    WARNING,
+    render_empty_state,
+    render_kpi_card,
+    render_page_header,
+)
 
 PAYMENT_STATUSES = ["Paid", "Partial", "Pending", "Refunded"]
 
@@ -16,17 +24,58 @@ PAYMENT_STATUSES = ["Paid", "Partial", "Pending", "Refunded"]
 def render(client: TuitionAPIClient) -> None:
     render_page_header(
         "Fee Management",
-        "Record student fee payments, track payment statuses, and review outstanding balances.",
+        "Financial overview, partial payment tracking, student balances, and transaction history.",
+        badge="Finance",
     )
 
     try:
-        with st.spinner("Loading fee data..."):
+        with st.spinner("Loading financial records from FastAPI..."):
+            stats = client.get_dashboard_stats()
             enrollments = client.list_enrollments()
             payments = client.list_payments()
             reports = client.get_reports()
     except APIClientError as exc:
         st.error(f"Failed to load fee management data: {exc}")
         return
+
+    # Financial Dashboard KPI Cards (live FastAPI values)
+    f1, f2, f3, f4 = st.columns(4)
+    with f1:
+        render_kpi_card(
+            "Total Billed Fees",
+            f"₹{stats['total_expected_fees']:,.2f}",
+            "Active & completed students",
+            icon="wallet",
+            accent_color=PRIMARY_NAVY,
+            icon_bg="#EFF6FF",
+        )
+    with f2:
+        render_kpi_card(
+            "Collected Amount",
+            f"₹{stats['total_collected_fees']:,.2f}",
+            "Paid & partial receipts",
+            icon="check-circle-2",
+            accent_color=SUCCESS,
+            icon_bg="#ECFDF5",
+        )
+    with f3:
+        render_kpi_card(
+            "Outstanding Amount",
+            f"₹{stats['total_pending_fees']:,.2f}",
+            "Remaining balance due",
+            icon="alert-triangle",
+            accent_color=WARNING,
+            icon_bg="#FFFBEB",
+        )
+    with f4:
+        render_kpi_card(
+            "Refunded Amount",
+            f"₹{stats['total_refunded_fees']:,.2f}",
+            "Processed refunds",
+            icon="credit-card",
+            accent_color=DANGER,
+            icon_bg="#FEF2F2",
+        )
 
     fee_summary_rows = reports.get("fee_summary", [])
     fee_summary_map = {row["enrollment_id"]: row for row in fee_summary_rows}
@@ -56,14 +105,20 @@ def render(client: TuitionAPIClient) -> None:
                 }
             )
         st.dataframe(pd.DataFrame(summary_display), width="stretch", hide_index=True)
-        st.divider()
+    else:
+        render_empty_state(
+            "No fee balances yet",
+            "Enroll a student to begin tracking tuition fees and payments.",
+            "wallet",
+        )
 
+    st.divider()
     col_form, col_list = st.columns([1, 1.45], gap="large")
 
     with col_form:
         st.markdown('<div class="section-title">Record Fee Payment</div>', unsafe_allow_html=True)
         if not enrollments:
-            st.info("No enrollments available. Enroll a student first.")
+            render_empty_state("No enrollments", "Add an enrollment before recording payments.", "user-plus")
         else:
             enr_options = {
                 f"#{e['id']} — {e['student_name']} ({e['subject']})": e["id"]
@@ -115,7 +170,11 @@ def render(client: TuitionAPIClient) -> None:
         ]
 
         if not filtered:
-            st.info("No payment records match the selected filter.")
+            render_empty_state(
+                "No matching payments",
+                "Adjust the filters above or record a new payment on the left.",
+                "credit-card",
+            )
         else:
             df = pd.DataFrame(filtered)
             st.dataframe(
@@ -164,9 +223,7 @@ def render(client: TuitionAPIClient) -> None:
                             st.error(f"Update failed: {exc}")
             with u2:
                 st.write("")
-                confirm_pay_del = st.checkbox(
-                    f"Confirm delete #{sel_pay['id']}"
-                )
+                confirm_pay_del = st.checkbox(f"Confirm delete #{sel_pay['id']}")
                 if st.button("Delete Payment", disabled=not confirm_pay_del):
                     try:
                         with st.spinner("Deleting payment..."):

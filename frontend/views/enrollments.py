@@ -31,11 +31,13 @@ def render(client: TuitionAPIClient) -> None:
     subjects = sorted({b["subject"] for b in batches})
 
     # Search, Filter & Sort Bar
+    prefill_search = st.session_state.pop("students_prefill_search", "")
     with st.container():
         f1, f2, f3, f4, f5, f6 = st.columns([1.8, 1.1, 1.3, 1.0, 1.1, 0.9])
         with f1:
             search_query = st.text_input(
                 "Search (name, phone, email, subject)",
+                value=prefill_search,
                 placeholder="Search any key field...",
             )
         with f2:
@@ -183,9 +185,9 @@ def render(client: TuitionAPIClient) -> None:
     selected_label = st.selectbox("Select enrollment to manage", list(options.keys()))
     selected = options[selected_label]
 
-    if st.button("🪪 View Full Student Details Page", type="secondary"):
+    if st.button("🪪 View Full Student Profile", type="secondary"):
         st.session_state["selected_enrollment_id"] = selected["id"]
-        st.session_state["nav_page"] = "Student Details"
+        st.session_state["sub_page"] = "Student Details"
         st.rerun()
 
     # Detailed Student Profile & Fee Summary Card

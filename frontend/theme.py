@@ -1,78 +1,113 @@
-"""Next-gen SaaS design system: midnight-navy sidebar, Bento KPI cards, and micro-animations."""
+"""EDUVANCE SaaS Design System: Linear/Stripe-inspired tokens, Lucide SVG icons, and components."""
 
 from __future__ import annotations
 
 import html
 import streamlit as st
 
-NAVY_PRIMARY = "#1E3A8A"
-NAVY_DARK = "#0F172A"
-SKY_ACCENT = "#0EA5E9"
-INDIGO_ACCENT = "#6366F1"
-BG_PAGE = "#F4F7FB"
-BG_CARD = "#FFFFFF"
-BORDER_SUBTLE = "#E2E8F0"
+# Official EDUVANCE Colour System
+PRIMARY_NAVY = "#172554"
+ACCENT_INDIGO = "#6366F1"
+BG_CANVAS = "#F8FAFC"
+SURFACE = "#FFFFFF"
+BORDER = "#E2E8F0"
+SUCCESS = "#10B981"
+WARNING = "#F59E0B"
+DANGER = "#EF4444"
 TEXT_PRIMARY = "#0F172A"
 TEXT_MUTED = "#64748B"
 
+# Backward-compatible aliases for chart modules
+NAVY_PRIMARY = PRIMARY_NAVY
+SKY_ACCENT = ACCENT_INDIGO
+
 STATUS_STYLES: dict[str, tuple[str, str, str]] = {
-    "Enrolled": ("#DBEAFE", "#1E40AF", "#93C5FD"),
-    "Completed": ("#DCFCE7", "#166534", "#86EFAC"),
-    "Dropped": ("#FEE2E2", "#991B1B", "#FCA5A5"),
-    "Paid": ("#DCFCE7", "#166534", "#86EFAC"),
-    "Partial": ("#FEF3C7", "#92400E", "#FCD34D"),
-    "Pending": ("#E0F2FE", "#075985", "#7DD3FC"),
+    "Enrolled": ("#EEF2FF", "#3730A3", "#C7D2FE"),
+    "Completed": ("#ECFDF5", "#065F46", "#A7F3D0"),
+    "Dropped": ("#FEF2F2", "#991B1B", "#FECACA"),
+    "Paid": ("#ECFDF5", "#065F46", "#A7F3D0"),
+    "Partial": ("#FFFBEB", "#92400E", "#FDE68A"),
+    "Pending": ("#EFF6FF", "#1E40AF", "#BFDBFE"),
     "Refunded": ("#F1F5F9", "#475569", "#CBD5E1"),
 }
 
+_LUCIDE_PATHS: dict[str, str] = {
+    "layout-dashboard": '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+    "layers": '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    "credit-card": '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    "bar-chart-3": '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    "settings": '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    "graduation-cap": '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    "check-circle-2": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    "user-x": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+    "wallet": '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    "armchair": '<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+    "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    "calendar": '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    "alert-triangle": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+}
+
+
+def lucide_icon(name: str, size: int = 18, color: str = "currentColor") -> str:
+    """Return a crisp inline Lucide SVG icon."""
+    paths = _LUCIDE_PATHS.get(name, _LUCIDE_PATHS["layers"])
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
+        f'viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" '
+        f'stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0;">'
+        f"{paths}</svg>"
+    )
+
 
 def inject_custom_css() -> None:
-    """Apply commercial SaaS styling, midnight sidebar, mesh canvas, and animations."""
+    """Apply EDUVANCE enterprise SaaS CSS tokens, typography, and micro-interactions."""
     st.markdown(
         f"""
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
             @keyframes fadeInUp {{
-                from {{ opacity: 0; transform: translateY(8px); }}
+                from {{ opacity: 0; transform: translateY(6px); }}
                 to {{ opacity: 1; transform: translateY(0); }}
             }}
 
-            @keyframes pulseGlow {{
-                0%, 100% {{ box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }}
-                50% {{ box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }}
+            @keyframes pulseDot {{
+                0%, 100% {{ box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }}
+                50% {{ box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }}
             }}
 
-            @keyframes gradientShift {{
-                0% {{ background-position: 0% 50%; }}
-                50% {{ background-position: 100% 50%; }}
-                100% {{ background-position: 0% 50%; }}
+            @keyframes shimmer {{
+                0% {{ background-position: -400px 0; }}
+                100% {{ background-position: 400px 0; }}
             }}
 
-            /* Dimensional Mesh Canvas */
             .stApp {{
-                background:
-                    radial-gradient(at 10% 0%, rgba(14, 165, 233, 0.10) 0px, transparent 45%),
-                    radial-gradient(at 92% 6%, rgba(99, 102, 241, 0.08) 0px, transparent 40%),
-                    {BG_PAGE};
+                background-color: {BG_CANVAS};
                 color: {TEXT_PRIMARY};
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             }}
 
-            h1, h2, h3, .section-title, .page-header h1 {{
-                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            h1, h2, h3, .section-title {{
+                font-family: 'Inter', sans-serif;
                 letter-spacing: -0.02em;
             }}
 
-            .block-container {{
-                padding-top: 1.5rem;
-                padding-bottom: 2.5rem;
-                max-width: 1340px;
+            .block-container,
+            div[data-testid="stMainBlockContainer"] {{
+                padding-top: 3.1rem !important;
+                padding-bottom: 2.5rem !important;
+                padding-left: 2rem !important;
+                padding-right: 2rem !important;
+                max-width: 100% !important;
+                width: 100% !important;
             }}
 
-            /* Midnight Navy Command Sidebar */
+            /* Sidebar */
             section[data-testid="stSidebar"] {{
-                background: linear-gradient(180deg, #0B1120 0%, #0F172A 55%, #16223F 100%);
+                background-color: {PRIMARY_NAVY};
                 border-right: 1px solid rgba(255, 255, 255, 0.08);
             }}
 
@@ -80,226 +115,272 @@ def inject_custom_css() -> None:
                 color: #E2E8F0;
             }}
 
+            section[data-testid="stSidebar"] code {{
+                background-color: rgba(255, 255, 255, 0.12) !important;
+                color: #BAE6FD !important;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                border-radius: 6px;
+                padding: 0.1rem 0.4rem;
+            }}
+
             section[data-testid="stSidebar"] hr {{
-                border-color: rgba(255, 255, 255, 0.10);
+                border-color: rgba(255, 255, 255, 0.12);
             }}
 
             section[data-testid="stSidebar"] div[role="radiogroup"] > label {{
                 display: flex;
                 align-items: center;
-                padding: 0.6rem 0.9rem;
-                margin-bottom: 0.28rem;
-                border-radius: 11px;
+                padding: 0.58rem 0.85rem;
+                margin-bottom: 0.25rem;
+                border-radius: 12px;
                 border: 1px solid transparent;
-                transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+                transition: all 0.16s ease;
                 cursor: pointer;
                 font-weight: 500;
+                font-size: 0.91rem;
                 color: #CBD5E1 !important;
             }}
 
             section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {{
-                background: rgba(255, 255, 255, 0.07);
-                border-color: rgba(255, 255, 255, 0.10);
+                background-color: rgba(255, 255, 255, 0.08);
                 color: #FFFFFF !important;
-                transform: translateX(3px);
             }}
 
             section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {{
-                background: linear-gradient(90deg, rgba(14, 165, 233, 0.24), rgba(99, 102, 241, 0.18));
-                border-color: rgba(56, 189, 248, 0.48);
+                background-color: rgba(99, 102, 241, 0.22);
+                border-color: rgba(129, 140, 248, 0.45);
                 color: #FFFFFF !important;
                 font-weight: 600;
-                box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
             }}
 
             section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {{
                 display: none;
             }}
 
-            /* Forms & Inputs */
+            /* Surfaces: Forms & Tables */
             div[data-testid="stForm"] {{
-                background-color: rgba(255, 255, 255, 0.92);
-                backdrop-filter: blur(8px);
-                border: 1px solid {BORDER_SUBTLE};
-                border-radius: 16px;
-                padding: 1.3rem 1.4rem;
-                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+                background-color: {SURFACE};
+                border: 1px solid {BORDER};
+                border-radius: 14px;
+                padding: 1.25rem 1.35rem;
+                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04);
             }}
 
-            /* DataFrames */
             div[data-testid="stDataFrame"] {{
-                background-color: {BG_CARD};
-                border: 1px solid {BORDER_SUBTLE};
+                background-color: {SURFACE};
+                border: 1px solid {BORDER};
                 border-radius: 14px;
                 overflow: hidden;
-                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04);
             }}
 
-            /* Tabs */
             button[data-baseweb="tab"] {{
                 font-weight: 600;
-                font-size: 0.9rem;
-                padding: 0.65rem 1.05rem;
+                font-size: 0.88rem;
+                padding: 0.6rem 1rem;
             }}
 
-            /* Progress bars */
             div[data-testid="stProgress"] > div > div > div > div {{
-                background: linear-gradient(90deg, {NAVY_PRIMARY}, {SKY_ACCENT}, {INDIGO_ACCENT});
+                background: linear-gradient(90deg, {PRIMARY_NAVY}, {ACCENT_INDIGO});
                 border-radius: 999px;
             }}
 
-            /* Primary buttons */
+            /* Buttons */
             .stButton > button[kind="primary"],
-            .stFormSubmitButton > button[kind="primary"] {{
-                background: linear-gradient(135deg, {NAVY_PRIMARY} 0%, #2563EB 100%);
-                border: none;
-                color: #FFFFFF;
-                border-radius: 11px;
+            .stFormSubmitButton > button[kind="primary"],
+            button[data-testid="stBaseButton-primary"],
+            button[data-testid="stBaseButton-primaryFormSubmit"] {{
+                background-color: {ACCENT_INDIGO} !important;
+                border: 1px solid {ACCENT_INDIGO} !important;
+                color: #FFFFFF !important;
+                border-radius: 12px;
                 font-weight: 600;
-                padding: 0.52rem 1.2rem;
-                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
-                transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+                padding: 0.5rem 1.15rem;
+                box-shadow: 0 1px 3px rgba(99, 102, 241, 0.25);
+                transition: all 0.16s ease;
+            }}
+
+            .stButton > button[kind="primary"] *,
+            .stFormSubmitButton > button[kind="primary"] *,
+            button[data-testid="stBaseButton-primary"] *,
+            button[data-testid="stBaseButton-primaryFormSubmit"] * {{
+                color: #FFFFFF !important;
             }}
 
             .stButton > button[kind="primary"]:hover,
-            .stFormSubmitButton > button[kind="primary"]:hover {{
-                transform: translateY(-2px);
-                box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+            .stFormSubmitButton > button[kind="primary"]:hover,
+            button[data-testid="stBaseButton-primary"]:hover,
+            button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
+                background-color: #4F46E5 !important;
+                border-color: #4F46E5 !important;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(99, 102, 241, 0.30);
             }}
 
-            /* Secondary & Download buttons */
             .stButton > button[kind="secondary"],
             .stDownloadButton > button {{
-                border-radius: 11px;
-                border: 1px solid {BORDER_SUBTLE};
-                background-color: {BG_CARD};
-                color: {NAVY_DARK};
+                border-radius: 12px;
+                border: 1px solid {BORDER};
+                background-color: {SURFACE};
+                color: {TEXT_PRIMARY};
                 font-weight: 600;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
                 transition: all 0.16s ease;
             }}
 
             .stButton > button[kind="secondary"]:hover,
             .stDownloadButton > button:hover {{
-                border-color: {SKY_ACCENT};
-                background-color: #F0F9FF;
-                transform: translateY(-1px);
+                border-color: {ACCENT_INDIGO};
+                background-color: #EEF2FF;
+                color: {PRIMARY_NAVY};
             }}
 
-            /* Bento SaaS Cards */
+            /* EDUVANCE Top Bar */
+            .eduvance-topbar {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background-color: {SURFACE};
+                border: 1px solid {BORDER};
+                border-radius: 14px;
+                padding: 0.8rem 1.25rem;
+                margin-bottom: 1.1rem;
+                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04);
+                animation: fadeInUp 0.2s ease-out;
+            }}
+
+            .topbar-crumb {{
+                font-size: 0.74rem;
+                font-weight: 600;
+                color: {TEXT_MUTED};
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }}
+
+            .topbar-title {{
+                font-size: 1.28rem;
+                font-weight: 700;
+                color: {PRIMARY_NAVY};
+                margin: 0.1rem 0 0 0;
+            }}
+
+            .topbar-right {{
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }}
+
+            .notif-pill {{
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.38rem 0.72rem;
+                border-radius: 999px;
+                font-size: 0.78rem;
+                font-weight: 600;
+                border: 1px solid {BORDER};
+                background-color: {BG_CANVAS};
+                color: {TEXT_PRIMARY};
+                white-space: nowrap;
+            }}
+
+            .profile-chip {{
+                display: inline-flex;
+                align-items: center;
+                gap: 0.55rem;
+                padding: 0.32rem 0.75rem 0.32rem 0.38rem;
+                border-radius: 999px;
+                border: 1px solid {BORDER};
+                background-color: {SURFACE};
+                white-space: nowrap;
+            }}
+
+            .profile-avatar {{
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, {PRIMARY_NAVY}, {ACCENT_INDIGO});
+                color: #FFFFFF;
+                font-size: 0.74rem;
+                font-weight: 700;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }}
+
+            /* Cards */
             .saas-card {{
-                background: rgba(255, 255, 255, 0.94);
-                backdrop-filter: blur(8px);
-                border: 1px solid {BORDER_SUBTLE};
-                border-radius: 16px;
-                padding: 1.2rem 1.3rem;
-                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.03);
-                margin-bottom: 0.9rem;
-                transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-                animation: fadeInUp 0.28s ease-out;
+                background-color: {SURFACE};
+                border: 1px solid {BORDER};
+                border-radius: 14px;
+                padding: 1.15rem 1.25rem;
+                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04), 0 4px 12px rgba(23, 37, 84, 0.02);
+                margin-bottom: 0.85rem;
+                transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+                animation: fadeInUp 0.24s ease-out;
             }}
 
             .saas-card:hover {{
-                transform: translateY(-3px);
-                border-color: rgba(14, 165, 233, 0.40);
-                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+                transform: translateY(-2px);
+                border-color: rgba(99, 102, 241, 0.38);
+                box-shadow: 0 8px 20px rgba(23, 37, 84, 0.07);
             }}
 
             .kpi-header {{
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                margin-bottom: 0.5rem;
+                gap: 0.4rem;
+                margin-bottom: 0.45rem;
             }}
 
             .kpi-label {{
-                font-size: 0.75rem;
-                font-weight: 700;
+                font-size: 0.72rem;
+                font-weight: 600;
                 text-transform: uppercase;
-                letter-spacing: 0.06em;
+                letter-spacing: 0.04em;
                 color: {TEXT_MUTED};
+                min-width: 0;
             }}
 
-            .kpi-icon {{
-                width: 34px;
-                height: 34px;
-                border-radius: 10px;
+            .kpi-icon-box {{
+                width: 32px;
+                height: 32px;
+                border-radius: 9px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 1rem;
-                background: linear-gradient(135deg, #EFF6FF, #E0F2FE);
-                border: 1px solid rgba(14, 165, 233, 0.22);
+                flex-shrink: 0;
             }}
 
             .kpi-value {{
-                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
                 font-variant-numeric: tabular-nums;
-                font-size: 1.9rem;
-                font-weight: 800;
-                color: {NAVY_DARK};
-                line-height: 1.15;
+                font-size: clamp(1.25rem, 1.75vw, 1.72rem);
+                font-weight: 700;
+                color: {PRIMARY_NAVY};
+                line-height: 1.2;
+                white-space: nowrap;
             }}
 
             .kpi-sub {{
-                font-size: 0.81rem;
-                color: {SKY_ACCENT};
-                font-weight: 600;
-                margin-top: 0.38rem;
-            }}
-
-            /* Animated Gradient Hero Header */
-            .page-header {{
-                background: linear-gradient(125deg, #0F172A 0%, {NAVY_PRIMARY} 48%, {SKY_ACCENT} 100%);
-                background-size: 180% 180%;
-                animation: gradientShift 12s ease infinite, fadeInUp 0.24s ease-out;
-                color: #FFFFFF;
-                border-radius: 18px;
-                padding: 1.45rem 1.75rem;
-                margin-bottom: 1.2rem;
-                box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-                border: 1px solid rgba(255, 255, 255, 0.12);
-            }}
-
-            .page-header-pill {{
-                display: inline-block;
-                font-size: 0.68rem;
-                font-weight: 700;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                padding: 0.2rem 0.6rem;
-                border-radius: 999px;
-                background: rgba(255, 255, 255, 0.14);
-                border: 1px solid rgba(255, 255, 255, 0.22);
-                margin-bottom: 0.5rem;
-                color: #E0F2FE;
-            }}
-
-            .page-header h1 {{
-                margin: 0;
-                font-size: 1.65rem;
-                font-weight: 800;
-                color: #FFFFFF;
-            }}
-
-            .page-header p {{
-                margin: 0.35rem 0 0 0;
-                font-size: 0.93rem;
-                color: rgba(255, 255, 255, 0.88);
+                font-size: 0.80rem;
+                color: {TEXT_MUTED};
+                font-weight: 500;
+                margin-top: 0.35rem;
             }}
 
             .section-title {{
-                font-size: 1.06rem;
+                font-size: 1.02rem;
                 font-weight: 700;
-                color: {NAVY_DARK};
-                margin: 0.75rem 0 0.75rem 0;
+                color: {PRIMARY_NAVY};
+                margin: 0.65rem 0 0.75rem 0;
             }}
 
             .status-badge {{
                 display: inline-block;
-                padding: 0.22rem 0.68rem;
+                padding: 0.2rem 0.65rem;
                 border-radius: 9999px;
-                font-size: 0.75rem;
+                font-size: 0.74rem;
                 font-weight: 600;
                 line-height: 1.4;
             }}
@@ -309,33 +390,42 @@ def inject_custom_css() -> None:
                 width: 8px;
                 height: 8px;
                 border-radius: 50%;
-                background-color: #22C55E;
+                background-color: {SUCCESS};
                 margin-right: 6px;
-                animation: pulseGlow 2s infinite;
+                animation: pulseDot 2s infinite;
             }}
 
             .brand-box {{
-                background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                color: #FFFFFF;
-                border-radius: 14px;
-                padding: 1rem 1.05rem;
-                margin-bottom: 1.05rem;
-                backdrop-filter: blur(8px);
+                display: flex;
+                align-items: center;
+                gap: 0.7rem;
+                padding: 0.35rem 0.25rem 0.9rem 0.25rem;
             }}
 
-            .brand-box .brand-title {{
-                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-                font-size: 1.06rem;
+            .brand-logo {{
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: linear-gradient(135deg, {ACCENT_INDIGO}, #818CF8);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+            }}
+
+            .brand-title {{
+                font-size: 1.08rem;
                 font-weight: 800;
-                margin: 0;
+                letter-spacing: 0.04em;
                 color: #FFFFFF;
+                margin: 0;
+                line-height: 1.1;
             }}
 
-            .brand-box .brand-sub {{
-                font-size: 0.75rem;
-                color: #BAE6FD;
-                margin: 0.2rem 0 0 0;
+            .brand-sub {{
+                font-size: 0.70rem;
+                color: #94A3B8;
+                margin: 0.15rem 0 0 0;
             }}
 
             .detail-grid {{
@@ -346,20 +436,37 @@ def inject_custom_css() -> None:
                 color: #334155;
             }}
 
+            .empty-state {{
+                background-color: {SURFACE};
+                border: 1px dashed {BORDER};
+                border-radius: 14px;
+                padding: 2rem 1.5rem;
+                text-align: center;
+                margin: 0.5rem 0 1rem 0;
+            }}
+
+            .skeleton-card {{
+                height: 108px;
+                border-radius: 14px;
+                border: 1px solid {BORDER};
+                background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+                background-size: 800px 108px;
+                animation: shimmer 1.4s infinite linear;
+            }}
+
             @media (max-width: 768px) {{
                 .block-container {{
-                    padding-top: 1rem;
-                    padding-left: 0.9rem;
-                    padding-right: 0.9rem;
+                    padding-top: 0.9rem;
+                    padding-left: 0.85rem;
+                    padding-right: 0.85rem;
                 }}
-                .page-header {{
-                    padding: 1.05rem 1.2rem;
-                }}
-                .page-header h1 {{
-                    font-size: 1.3rem;
+                .eduvance-topbar {{
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 0.65rem;
                 }}
                 .kpi-value {{
-                    font-size: 1.5rem;
+                    font-size: 1.45rem;
                 }}
                 .detail-grid {{
                     grid-template-columns: repeat(2, 1fr);
@@ -371,13 +478,50 @@ def inject_custom_css() -> None:
     )
 
 
-def render_page_header(title: str, subtitle: str, badge: str = "Tuition Command Center") -> None:
-    """Render an animated gradient SaaS header banner."""
+def render_topbar(
+    title: str,
+    breadcrumb: str,
+    warning_count: int = 0,
+) -> None:
+    """Render the polished EDUVANCE top navigation header."""
+    bell_svg = lucide_icon(
+        "bell", size=15, color=WARNING if warning_count > 0 else TEXT_MUTED
+    )
+    notif_text = (
+        f"{warning_count} Capacity Alert{'s' if warning_count != 1 else ''}"
+        if warning_count > 0
+        else "All Systems Nominal"
+    )
+    notif_bg = "#FFFBEB" if warning_count > 0 else BG_CANVAS
+    notif_border = "#FDE68A" if warning_count > 0 else BORDER
+
     st.markdown(
-        f'<div class="page-header">'
-        f'<div class="page-header-pill">{html.escape(badge)}</div>'
-        f"<h1>{html.escape(title)}</h1>"
-        f"<p>{html.escape(subtitle)}</p>"
+        f'<div class="eduvance-topbar">'
+        f'<div>'
+        f'<div class="topbar-crumb">{html.escape(breadcrumb)}</div>'
+        f'<div class="topbar-title">{html.escape(title)}</div>'
+        f"</div>"
+        f'<div class="topbar-right">'
+        f'<span class="notif-pill" style="background-color:{notif_bg};border-color:{notif_border};">'
+        f"{bell_svg}<span>{html.escape(notif_text)}</span></span>"
+        f'<span class="profile-chip">'
+        f'<span class="profile-avatar">SA</span>'
+        f'<span style="font-size:0.80rem;font-weight:600;color:{PRIMARY_NAVY};">Shreyas A G</span>'
+        f"</span>"
+        f"</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def render_page_header(title: str, subtitle: str, badge: str = "EDUVANCE") -> None:
+    """Render a clean section subheader card."""
+    st.markdown(
+        f'<div class="saas-card" style="padding:0.95rem 1.25rem;border-left:4px solid {ACCENT_INDIGO};">'
+        f'<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:{ACCENT_INDIGO};">'
+        f"{html.escape(badge)}</div>"
+        f'<div style="font-size:1.12rem;font-weight:700;color:{PRIMARY_NAVY};margin-top:0.15rem;">{html.escape(title)}</div>'
+        f'<div style="font-size:0.86rem;color:{TEXT_MUTED};margin-top:0.15rem;">{html.escape(subtitle)}</div>'
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -387,20 +531,34 @@ def render_kpi_card(
     label: str,
     value: str,
     subtext: str = "",
-    icon: str = "",
-    accent_color: str = SKY_ACCENT,
+    icon: str = "layers",
+    accent_color: str = ACCENT_INDIGO,
+    icon_bg: str = "#EEF2FF",
 ) -> None:
-    """Render a Bento KPI card with zero-indented HTML, icon halo, and accent bar."""
+    """Render an enterprise KPI card with Lucide SVG icon and zero-indented HTML."""
+    icon_svg = lucide_icon(icon, size=18, color=accent_color) if icon in _LUCIDE_PATHS else html.escape(icon)
     sub_html = f'<div class="kpi-sub">{html.escape(subtext)}</div>' if subtext else ""
-    icon_html = f'<span class="kpi-icon">{html.escape(icon)}</span>' if icon else ""
     st.markdown(
-        f'<div class="saas-card" style="border-top: 3px solid {accent_color};">'
+        f'<div class="saas-card" style="border-top:3px solid {accent_color};">'
         f'<div class="kpi-header">'
         f'<div class="kpi-label">{html.escape(label)}</div>'
-        f"{icon_html}"
+        f'<span class="kpi-icon-box" style="background-color:{icon_bg};">{icon_svg}</span>'
         f"</div>"
         f'<div class="kpi-value">{html.escape(value)}</div>'
         f"{sub_html}"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def render_empty_state(title: str, subtitle: str, icon: str = "inbox") -> None:
+    """Render a clean, helpful empty state card."""
+    icon_svg = lucide_icon(icon, size=28, color=ACCENT_INDIGO)
+    st.markdown(
+        f'<div class="empty-state">'
+        f'<div style="margin-bottom:0.5rem;">{icon_svg}</div>'
+        f'<div style="font-size:0.98rem;font-weight:700;color:{PRIMARY_NAVY};">{html.escape(title)}</div>'
+        f'<div style="font-size:0.84rem;color:{TEXT_MUTED};margin-top:0.25rem;">{html.escape(subtitle)}</div>'
         f"</div>",
         unsafe_allow_html=True,
     )

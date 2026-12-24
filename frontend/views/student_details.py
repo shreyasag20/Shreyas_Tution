@@ -19,12 +19,14 @@ def render(client: TuitionAPIClient) -> None:
 
     nav_col1, nav_col2, _ = st.columns([1.5, 1.7, 2.3])
     with nav_col1:
-        if st.button("← Back to Enrollments", width="stretch"):
-            st.session_state["nav_page"] = "Student Enrollments"
+        if st.button("← Back to Students", width="stretch"):
+            st.session_state["sub_page"] = None
+            st.session_state["pending_nav_page"] = "Students"
             st.rerun()
     with nav_col2:
         if st.button("💳 Go to Fee Management", width="stretch"):
-            st.session_state["nav_page"] = "Fee Management"
+            st.session_state["sub_page"] = None
+            st.session_state["pending_nav_page"] = "Fee Management"
             st.rerun()
 
     try:

@@ -1,54 +1,86 @@
-"""Batch Management view: list, create, edit, and delete tuition batches."""
+"""EDUVANCE Batch Management: visual batch cards, occupancy bars, and CRUD."""
 
 from __future__ import annotations
 
-import pandas as pd
+import html
+
 import streamlit as st
 
 from frontend.api_client import APIClientError, TuitionAPIClient
-from frontend.theme import render_page_header
+from frontend.theme import (
+    ACCENT_INDIGO,
+    DANGER,
+    PRIMARY_NAVY,
+    SUCCESS,
+    TEXT_MUTED,
+    WARNING,
+    render_empty_state,
+    render_page_header,
+    render_status_badge,
+)
 
 
 def render(client: TuitionAPIClient) -> None:
     render_page_header(
         "Batch Management",
-        "Create tuition batches, monitor seat occupancy, adjust capacity limits, or remove empty batches.",
+        "Monitor live batch capacity, occupancy percentages, and manage class schedules.",
+        badge="Academics",
     )
 
     try:
-        with st.spinner("Loading batches..."):
+        with st.spinner("Loading batches from FastAPI..."):
             batches = client.list_batches()
     except APIClientError as exc:
         st.error(f"Could not load batches: {exc}")
         return
 
-    if batches:
-        df = pd.DataFrame(batches)
-        st.dataframe(
-            df.rename(
-                columns={
-                    "id": "ID",
-                    "batch_name": "Batch Name",
-                    "subject": "Subject",
-                    "start_time": "Start Time",
-                    "seat_limit": "Seat Limit",
-                    "enrolled_count": "Active Enrolled",
-                    "available_seats": "Available Seats",
-                    "occupancy_percent": "Occupancy (%)",
-                }
-            ),
-            width="stretch",
-            hide_index=True,
+    if not batches:
+        render_empty_state(
+            "No batches configured",
+            "Create your first tuition batch below to begin enrolling students.",
+            "layers",
         )
-        for b in batches:
-            st.caption(
-                f"**{b['batch_name']}** ({b['subject']}) — "
-                f"{b['enrolled_count']}/{b['seat_limit']} seats occupied "
-                f"({b['occupancy_percent']}%, {b['available_seats']} available)"
-            )
-            st.progress(min(max(b["occupancy_percent"] / 100.0, 0.0), 1.0))
     else:
-        st.info("No batches found.")
+        st.markdown('<div class="section-title">Active Batches & Capacity</div>', unsafe_allow_html=True)
+        cols = st.columns(3, gap="medium")
+        for idx, b in enumerate(batches):
+            avail = b["available_seats"]
+            occ = b["occupancy_percent"]
+            if avail == 0:
+                status_badge = render_status_badge("Dropped").replace("Dropped", "Full")
+                top_color = DANGER
+            elif occ >= 80:
+                status_badge = render_status_badge("Partial").replace("Partial", "Near Full")
+                top_color = WARNING
+            else:
+                status_badge = render_status_badge("Completed").replace("Completed", "Open")
+                top_color = SUCCESS
+
+            with cols[idx % 3]:
+                st.markdown(
+                    f'<div class="saas-card" style="border-top:3px solid {top_color};">'
+                    f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">'
+                    f'<div>'
+                    f'<div style="font-weight:700;font-size:1.02rem;color:{PRIMARY_NAVY};">{html.escape(b["batch_name"])}</div>'
+                    f'<div style="font-size:0.82rem;color:{TEXT_MUTED};margin-top:0.12rem;">'
+                    f'{html.escape(b["subject"])} · {html.escape(b["start_time"])}</div>'
+                    f"</div>"
+                    f"<div>{status_badge}</div>"
+                    f"</div>"
+                    f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:0.85rem;text-align:center;">'
+                    f'<div><div style="font-size:0.70rem;color:{TEXT_MUTED};text-transform:uppercase;">Capacity</div>'
+                    f'<div style="font-weight:700;color:{PRIMARY_NAVY};">{b["seat_limit"]}</div></div>'
+                    f'<div><div style="font-size:0.70rem;color:{TEXT_MUTED};text-transform:uppercase;">Enrolled</div>'
+                    f'<div style="font-weight:700;color:{ACCENT_INDIGO};">{b["enrolled_count"]}</div></div>'
+                    f'<div><div style="font-size:0.70rem;color:{TEXT_MUTED};text-transform:uppercase;">Available</div>'
+                    f'<div style="font-weight:700;color:{top_color};">{avail}</div></div>'
+                    f"</div>"
+                    f'<div style="font-size:0.78rem;color:{TEXT_MUTED};margin-top:0.7rem;font-weight:600;">'
+                    f"Occupancy: {occ}%</div>"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+                st.progress(min(max(occ / 100.0, 0.0), 1.0))
 
     st.divider()
     col_create, col_manage = st.columns(2, gap="large")
@@ -58,7 +90,7 @@ def render(client: TuitionAPIClient) -> None:
         with st.form("create_batch_form", clear_on_submit=True):
             batch_name = st.text_input("Batch Name *", placeholder="e.g. Biology Morning D")
             subject = st.text_input("Subject *", placeholder="e.g. Biology")
-            seat_limit = st.number_input("Seat Limit *", min_value=1, value=20, step=1)
+            seat_limit = st.number_input("Maximum Seat Capacity *", min_value=1, value=20, step=1)
             start_time = st.text_input("Start Time *", placeholder="e.g. 09:00 AM")
             if st.form_submit_button("Create Batch", type="primary"):
                 try:
@@ -79,7 +111,7 @@ def render(client: TuitionAPIClient) -> None:
     with col_manage:
         st.markdown('<div class="section-title">Edit or Delete Batch</div>', unsafe_allow_html=True)
         if not batches:
-            st.info("Create a batch first to edit or delete it.")
+            render_empty_state("No batch selected", "Create a batch first to edit or delete it.", "layers")
             return
 
         batch_options = {f"#{b['id']} — {b['batch_name']}": b for b in batches}
@@ -90,10 +122,10 @@ def render(client: TuitionAPIClient) -> None:
             upd_name = st.text_input("Batch Name", value=selected["batch_name"])
             upd_subject = st.text_input("Subject", value=selected["subject"])
             upd_limit = st.number_input(
-                "Seat Limit", min_value=1, value=int(selected["seat_limit"]), step=1
+                "Maximum Seat Capacity", min_value=1, value=int(selected["seat_limit"]), step=1
             )
             upd_time = st.text_input("Start Time", value=selected["start_time"])
-            if st.form_submit_button("Update Batch", type="primary"):
+            if st.form_submit_button("Save Batch Changes", type="primary"):
                 try:
                     with st.spinner("Updating batch..."):
                         client.update_batch(
@@ -110,7 +142,7 @@ def render(client: TuitionAPIClient) -> None:
                 except APIClientError as exc:
                     st.error(f"Update failed: {exc}")
 
-        with st.expander("Delete Selected Batch"):
+        with st.expander("Danger Zone: Delete Selected Batch"):
             confirm = st.checkbox(f"Confirm deletion of '{selected['batch_name']}'")
             if st.button("Delete Batch", disabled=not confirm):
                 try:
