@@ -211,7 +211,7 @@ def render(client: TuitionAPIClient) -> None:
                 </div>
                 <div>{render_status_badge(selected['status'])}</div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;font-size:0.86rem;color:#334155;">
+            <div class="detail-grid">
                 <div><strong>Phone:</strong><br>{html.escape(selected['phone'])}</div>
                 <div><strong>Email:</strong><br>{html.escape(selected.get('email') or '—')}</div>
                 <div><strong>Batch:</strong><br>{html.escape(selected.get('batch_name') or '')}</div>

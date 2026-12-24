@@ -26,10 +26,23 @@ STATUS_STYLES: dict[str, tuple[str, str, str]] = {
 
 
 def inject_custom_css() -> None:
-    """Apply clean SaaS styling across the Streamlit application."""
+    """Apply commercial SaaS styling, typography, animations, and responsive rules."""
     st.markdown(
         f"""
         <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+
+            @keyframes fadeInUp {{
+                from {{
+                    opacity: 0;
+                    transform: translateY(6px);
+                }}
+                to {{
+                    opacity: 1;
+                    transform: translateY(0);
+                }}
+            }}
+
             /* Global canvas & typography */
             .stApp {{
                 background-color: {BG_PAGE};
@@ -37,21 +50,81 @@ def inject_custom_css() -> None:
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }}
 
-            .block-container {{
-                padding-top: 2rem;
-                padding-bottom: 2.5rem;
-                max-width: 1280px;
+            h1, h2, h3, .section-title, .page-header h1 {{
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                letter-spacing: -0.015em;
             }}
 
-            /* Sidebar */
+            .block-container {{
+                padding-top: 1.65rem;
+                padding-bottom: 2.5rem;
+                max-width: 1320px;
+            }}
+
+            /* Sidebar & pill navigation */
             section[data-testid="stSidebar"] {{
                 background-color: {BG_CARD};
                 border-right: 1px solid {BORDER_SUBTLE};
             }}
 
-            section[data-testid="stSidebar"] .stRadio > label {{
-                font-weight: 600;
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label {{
+                display: flex;
+                align-items: center;
+                padding: 0.55rem 0.85rem;
+                margin-bottom: 0.25rem;
+                border-radius: 10px;
+                border: 1px solid transparent;
+                transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+                cursor: pointer;
+                font-weight: 500;
                 color: {NAVY_DARK};
+            }}
+
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {{
+                background-color: #F1F5F9;
+                border-color: {BORDER_SUBTLE};
+            }}
+
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {{
+                background: linear-gradient(90deg, rgba(30, 58, 138, 0.10), rgba(14, 165, 233, 0.08));
+                border-color: rgba(14, 165, 233, 0.35);
+                color: {NAVY_PRIMARY};
+                font-weight: 600;
+            }}
+
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {{
+                display: none;
+            }}
+
+            /* Forms & Inputs */
+            div[data-testid="stForm"] {{
+                background-color: {BG_CARD};
+                border: 1px solid {BORDER_SUBTLE};
+                border-radius: 14px;
+                padding: 1.25rem 1.35rem;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            }}
+
+            /* DataFrames */
+            div[data-testid="stDataFrame"] {{
+                background-color: {BG_CARD};
+                border: 1px solid {BORDER_SUBTLE};
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            }}
+
+            /* Tabs */
+            button[data-baseweb="tab"] {{
+                font-weight: 600;
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }}
+
+            /* Progress bars */
+            div[data-testid="stProgress"] > div > div > div > div {{
+                background: linear-gradient(90deg, {NAVY_PRIMARY}, {SKY_ACCENT});
+                border-radius: 999px;
             }}
 
             /* Primary buttons */
@@ -62,23 +135,34 @@ def inject_custom_css() -> None:
                 color: #FFFFFF;
                 border-radius: 10px;
                 font-weight: 600;
-                padding: 0.45rem 1.1rem;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+                padding: 0.5rem 1.15rem;
+                box-shadow: 0 2px 4px rgba(30, 58, 138, 0.16);
+                transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
             }}
 
             .stButton > button[kind="primary"]:hover,
             .stFormSubmitButton > button[kind="primary"]:hover {{
                 background-color: #1D4ED8;
                 border-color: #1D4ED8;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 10px rgba(30, 58, 138, 0.22);
             }}
 
-            /* Secondary buttons */
-            .stButton > button[kind="secondary"] {{
+            /* Secondary & Download buttons */
+            .stButton > button[kind="secondary"],
+            .stDownloadButton > button {{
                 border-radius: 10px;
                 border: 1px solid {BORDER_SUBTLE};
                 background-color: {BG_CARD};
                 color: {NAVY_DARK};
                 font-weight: 500;
+                transition: border-color 0.16s ease, background-color 0.16s ease;
+            }}
+
+            .stButton > button[kind="secondary"]:hover,
+            .stDownloadButton > button:hover {{
+                border-color: {SKY_ACCENT};
+                background-color: #F0F9FF;
             }}
 
             /* Reusable SaaS cards */
@@ -89,38 +173,65 @@ def inject_custom_css() -> None:
                 padding: 1.15rem 1.25rem;
                 box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
                 margin-bottom: 0.85rem;
+                transition: transform 0.18s ease, box-shadow 0.18s ease;
+                animation: fadeInUp 0.25s ease-out;
+            }}
+
+            .saas-card:hover {{
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+            }}
+
+            .kpi-header {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.45rem;
             }}
 
             .kpi-label {{
-                font-size: 0.78rem;
+                font-size: 0.76rem;
                 font-weight: 600;
                 text-transform: uppercase;
-                letter-spacing: 0.04em;
+                letter-spacing: 0.05em;
                 color: {TEXT_MUTED};
-                margin-bottom: 0.35rem;
+            }}
+
+            .kpi-icon {{
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.95rem;
+                background-color: #EFF6FF;
+                color: {NAVY_PRIMARY};
             }}
 
             .kpi-value {{
-                font-size: 1.75rem;
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                font-size: 1.82rem;
                 font-weight: 700;
                 color: {NAVY_DARK};
                 line-height: 1.15;
             }}
 
             .kpi-sub {{
-                font-size: 0.82rem;
+                font-size: 0.81rem;
                 color: {SKY_ACCENT};
                 font-weight: 500;
                 margin-top: 0.35rem;
             }}
 
             .page-header {{
-                background: linear-gradient(135deg, {NAVY_PRIMARY} 0%, #1E40AF 65%, {SKY_ACCENT} 100%);
+                background: linear-gradient(135deg, {NAVY_PRIMARY} 0%, #1E40AF 62%, {SKY_ACCENT} 100%);
                 color: #FFFFFF;
                 border-radius: 16px;
-                padding: 1.35rem 1.6rem;
-                margin-bottom: 1.35rem;
-                box-shadow: 0 4px 14px rgba(30, 58, 138, 0.14);
+                padding: 1.35rem 1.65rem;
+                margin-bottom: 1.15rem;
+                box-shadow: 0 6px 18px rgba(30, 58, 138, 0.16);
+                animation: fadeInUp 0.22s ease-out;
             }}
 
             .page-header h1 {{
@@ -133,21 +244,21 @@ def inject_custom_css() -> None:
             .page-header p {{
                 margin: 0.35rem 0 0 0;
                 font-size: 0.92rem;
-                color: rgba(255, 255, 255, 0.88);
+                color: rgba(255, 255, 255, 0.90);
             }}
 
             .section-title {{
                 font-size: 1.05rem;
                 font-weight: 700;
                 color: {NAVY_DARK};
-                margin: 0.5rem 0 0.75rem 0;
+                margin: 0.65rem 0 0.75rem 0;
             }}
 
             .status-badge {{
                 display: inline-block;
-                padding: 0.18rem 0.62rem;
+                padding: 0.2rem 0.65rem;
                 border-radius: 9999px;
-                font-size: 0.76rem;
+                font-size: 0.75rem;
                 font-weight: 600;
                 line-height: 1.4;
             }}
@@ -156,20 +267,51 @@ def inject_custom_css() -> None:
                 background: linear-gradient(135deg, {NAVY_PRIMARY}, {SKY_ACCENT});
                 color: #FFFFFF;
                 border-radius: 12px;
-                padding: 0.95rem 1rem;
+                padding: 1rem 1.05rem;
                 margin-bottom: 1rem;
+                box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18);
             }}
 
             .brand-box .brand-title {{
-                font-size: 1.02rem;
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                font-size: 1.04rem;
                 font-weight: 700;
                 margin: 0;
             }}
 
             .brand-box .brand-sub {{
                 font-size: 0.76rem;
-                opacity: 0.88;
-                margin: 0.18rem 0 0 0;
+                opacity: 0.90;
+                margin: 0.2rem 0 0 0;
+            }}
+
+            .detail-grid {{
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.75rem;
+                font-size: 0.87rem;
+                color: #334155;
+            }}
+
+            /* Responsive adjustments for mobile/tablet */
+            @media (max-width: 768px) {{
+                .block-container {{
+                    padding-top: 1rem;
+                    padding-left: 0.9rem;
+                    padding-right: 0.9rem;
+                }}
+                .page-header {{
+                    padding: 1rem 1.15rem;
+                }}
+                .page-header h1 {{
+                    font-size: 1.25rem;
+                }}
+                .kpi-value {{
+                    font-size: 1.45rem;
+                }}
+                .detail-grid {{
+                    grid-template-columns: repeat(2, 1fr);
+                }}
             }}
         </style>
         """,
@@ -190,13 +332,23 @@ def render_page_header(title: str, subtitle: str) -> None:
     )
 
 
-def render_kpi_card(label: str, value: str, subtext: str = "") -> None:
-    """Render a rounded white KPI card with subtle shadow."""
+def render_kpi_card(
+    label: str,
+    value: str,
+    subtext: str = "",
+    icon: str = "",
+    accent_color: str = SKY_ACCENT,
+) -> None:
+    """Render a rounded white KPI card with subtle shadow, icon badge, and accent border."""
     sub_html = f'<div class="kpi-sub">{html.escape(subtext)}</div>' if subtext else ""
+    icon_html = f'<span class="kpi-icon">{html.escape(icon)}</span>' if icon else ""
     st.markdown(
         f"""
-        <div class="saas-card">
-            <div class="kpi-label">{html.escape(label)}</div>
+        <div class="saas-card" style="border-top: 3px solid {accent_color};">
+            <div class="kpi-header">
+                <div class="kpi-label">{html.escape(label)}</div>
+                {icon_html}
+            </div>
             <div class="kpi-value">{html.escape(value)}</div>
             {sub_html}
         </div>

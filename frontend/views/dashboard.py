@@ -140,16 +140,27 @@ def _render_batch_occupancy_chart(stats: dict[str, Any]) -> None:
 
 
 def render(client: TuitionAPIClient) -> None:
-    header_col, refresh_col = st.columns([5, 1])
-    with header_col:
-        render_page_header(
-            "Executive Dashboard",
-            "Live enrollment KPIs, interactive analytics, batch capacity alerts, and fee collection summary.",
-        )
-    with refresh_col:
-        st.write("")
-        st.write("")
-        if st.button("🔄 Refresh", use_container_width=True):
+    render_page_header(
+        "Executive Dashboard",
+        "Live enrollment KPIs, interactive analytics, batch capacity alerts, and fee collection summary.",
+    )
+
+    # Quick Action Navigation Bar
+    qa1, qa2, qa3, qa4 = st.columns(4)
+    with qa1:
+        if st.button("➕ Add Enrollment", type="primary", use_container_width=True):
+            st.session_state["nav_page"] = "Add Enrollment"
+            st.rerun()
+    with qa2:
+        if st.button("👥 View Enrollments", use_container_width=True):
+            st.session_state["nav_page"] = "Student Enrollments"
+            st.rerun()
+    with qa3:
+        if st.button("💳 Record Payment", use_container_width=True):
+            st.session_state["nav_page"] = "Fee Management"
+            st.rerun()
+    with qa4:
+        if st.button("🔄 Refresh Data", use_container_width=True):
             st.rerun()
 
     try:
@@ -167,18 +178,24 @@ def render(client: TuitionAPIClient) -> None:
             "Total Students",
             str(stats["total_enrollments"]),
             "All recorded enrollments",
+            icon="👥",
+            accent_color=NAVY_PRIMARY,
         )
     with k2:
         render_kpi_card(
             "Currently Enrolled",
             str(stats["enrolled_count"]),
             f"Across {stats['total_batches']} batches",
+            icon="🎓",
+            accent_color=SKY_ACCENT,
         )
     with k3:
         render_kpi_card(
             "Completed Students",
             str(stats["completed_count"]),
             "Finished course track",
+            icon="✅",
+            accent_color="#16A34A",
         )
 
     k4, k5, k6 = st.columns(3)
@@ -187,18 +204,24 @@ def render(client: TuitionAPIClient) -> None:
             "Dropped Students",
             str(stats["dropped_count"]),
             "Released batch seats",
+            icon="📉",
+            accent_color="#DC2626",
         )
     with k5:
         render_kpi_card(
             "Total Fee Collected",
             f"₹{stats['total_collected_fees']:,.2f}",
             f"Pending: ₹{stats['total_pending_fees']:,.2f}",
+            icon="💰",
+            accent_color="#0EA5E9",
         )
     with k6:
         render_kpi_card(
             "Available Batch Seats",
             f"{stats['total_available_seats']} / {stats['total_seat_capacity']}",
             "Open capacity across batches",
+            icon="🪑",
+            accent_color=NAVY_PRIMARY,
         )
 
     # Batch Capacity Warnings

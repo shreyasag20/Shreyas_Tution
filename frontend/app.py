@@ -76,11 +76,19 @@ with st.sidebar:
     st.divider()
     try:
         client.health_check()
-        st.caption("🟢 API Connected")
+        st.markdown(
+            '<span class="status-badge" style="background-color:#DCFCE7;color:#166534;border:1px solid #86EFAC;">'
+            "● FastAPI Online</span>",
+            unsafe_allow_html=True,
+        )
     except APIClientError:
-        st.caption("🔴 API Offline")
+        st.markdown(
+            '<span class="status-badge" style="background-color:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;">'
+            "● FastAPI Offline</span>",
+            unsafe_allow_html=True,
+        )
 
-    st.caption(f"Backend: `{st.session_state['api_base_url']}`")
+    st.caption(f"Endpoint: `{st.session_state['api_base_url']}`")
 
 PAGE_ROUTER = {
     "Dashboard": dashboard.render,
