@@ -77,13 +77,13 @@ with st.sidebar:
     try:
         client.health_check()
         st.markdown(
-            '<span class="status-badge" style="background-color:#DCFCE7;color:#166534;border:1px solid #86EFAC;">'
-            "● FastAPI Online</span>",
+            '<span class="status-badge" style="background:rgba(34,197,94,0.16);color:#86EFAC;border:1px solid rgba(34,197,94,0.4);">'
+            '<span class="live-dot"></span>FastAPI Online</span>',
             unsafe_allow_html=True,
         )
     except APIClientError:
         st.markdown(
-            '<span class="status-badge" style="background-color:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;">'
+            '<span class="status-badge" style="background:rgba(239,68,68,0.18);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);">'
             "● FastAPI Offline</span>",
             unsafe_allow_html=True,
         )

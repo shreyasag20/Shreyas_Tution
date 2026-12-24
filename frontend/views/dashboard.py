@@ -102,11 +102,14 @@ def _render_monthly_admissions_line(stats: dict[str, Any]) -> None:
         x="month",
         y="admissions",
         markers=True,
+        line_shape="spline",
         labels={"month": "Month", "admissions": "Admissions"},
     )
     fig.update_traces(
-        line=dict(color=NAVY_PRIMARY, width=3),
-        marker=dict(color=SKY_ACCENT, size=9, line=dict(color=NAVY_PRIMARY, width=1.5)),
+        line=dict(color=NAVY_PRIMARY, width=3.5),
+        marker=dict(color=SKY_ACCENT, size=10, line=dict(color=NAVY_PRIMARY, width=2)),
+        fill="tozeroy",
+        fillcolor="rgba(14, 165, 233, 0.10)",
     )
     st.plotly_chart(_style_plotly_fig(fig), width="stretch")
 
