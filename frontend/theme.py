@@ -22,13 +22,13 @@ NAVY_PRIMARY = PRIMARY_NAVY
 SKY_ACCENT = ACCENT_INDIGO
 
 STATUS_STYLES: dict[str, tuple[str, str, str]] = {
-    "Enrolled": ("#EEF2FF", "#3730A3", "#C7D2FE"),
-    "Completed": ("#ECFDF5", "#065F46", "#A7F3D0"),
+    "Enrolled": ("#ECFDF5", "#065F46", "#A7F3D0"),
+    "Completed": ("#EEF2FF", "#3730A3", "#C7D2FE"),
     "Dropped": ("#FEF2F2", "#991B1B", "#FECACA"),
     "Paid": ("#ECFDF5", "#065F46", "#A7F3D0"),
     "Partial": ("#FFFBEB", "#92400E", "#FDE68A"),
     "Pending": ("#EFF6FF", "#1E40AF", "#BFDBFE"),
-    "Refunded": ("#F1F5F9", "#475569", "#CBD5E1"),
+    "Refunded": ("#FEF2F2", "#991B1B", "#FECACA"),
 }
 
 _LUCIDE_PATHS: dict[str, str] = {
@@ -67,7 +67,7 @@ def inject_custom_css() -> None:
     st.markdown(
         f"""
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
             @keyframes fadeInUp {{
                 from {{ opacity: 0; transform: translateY(6px); }}
@@ -95,9 +95,29 @@ def inject_custom_css() -> None:
                 letter-spacing: -0.02em;
             }}
 
+            /* Hide Deploy button and menu while keeping header & sidebar toggle visible */
+            .stAppDeployButton,
+            #MainMenu {{
+                visibility: hidden !important;
+                display: none !important;
+            }}
+
+            header[data-testid="stHeader"] {{
+                background: transparent !important;
+            }}
+
+            [data-testid="collapsedControl"],
+            [data-testid="stSidebarCollapsedControl"],
+            button[data-testid="stExpandSidebarButton"],
+            button[data-testid="stSidebarCollapseButton"] {{
+                visibility: visible !important;
+                display: inline-flex !important;
+                opacity: 1 !important;
+            }}
+
             .block-container,
             div[data-testid="stMainBlockContainer"] {{
-                padding-top: 3.1rem !important;
+                padding-top: 2.6rem !important;
                 padding-bottom: 2.5rem !important;
                 padding-left: 2rem !important;
                 padding-right: 2rem !important;
@@ -125,54 +145,85 @@ def inject_custom_css() -> None:
 
             section[data-testid="stSidebar"] hr {{
                 border-color: rgba(255, 255, 255, 0.12);
+                margin: 0.45rem 0 !important;
             }}
 
-            section[data-testid="stSidebar"] div[role="radiogroup"] > label {{
-                display: flex;
-                align-items: center;
-                padding: 0.58rem 0.85rem;
-                margin-bottom: 0.25rem;
-                border-radius: 12px;
-                border: 1px solid transparent;
-                transition: all 0.16s ease;
-                cursor: pointer;
-                font-weight: 500;
-                font-size: 0.91rem;
+            /* Sidebar Pill Navigation Buttons (compact, zero radio dots, crisp left-alignment) */
+            section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] {{
+                gap: 0.2rem !important;
+            }}
+
+            section[data-testid="stSidebar"] .stButton > button,
+            section[data-testid="stSidebar"] button[data-testid^="stBaseButton"] {{
+                width: 100% !important;
+                display: flex !important;
+                justify-content: flex-start !important;
+                align-items: center !important;
+                text-align: left !important;
+                padding: 0.44rem 0.85rem !important;
+                border-radius: 10px !important;
+                font-size: 0.89rem !important;
+                box-shadow: none !important;
+                transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+            }}
+
+            section[data-testid="stSidebar"] button[data-testid^="stBaseButton"] > div,
+            section[data-testid="stSidebar"] button[data-testid^="stBaseButton"] div[data-testid="stMarkdownContainer"],
+            section[data-testid="stSidebar"] button[data-testid^="stBaseButton"] p {{
+                width: 100% !important;
+                display: flex !important;
+                justify-content: flex-start !important;
+                text-align: left !important;
+                margin: 0 !important;
+            }}
+
+            section[data-testid="stSidebar"] .stButton > button[kind="secondary"],
+            section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {{
+                background-color: transparent !important;
+                border: 1px solid transparent !important;
+                border-left: 3px solid transparent !important;
                 color: #CBD5E1 !important;
+                font-weight: 500 !important;
             }}
 
-            section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {{
-                background-color: rgba(255, 255, 255, 0.08);
+            section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover,
+            section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover {{
+                background-color: rgba(255, 255, 255, 0.08) !important;
                 color: #FFFFFF !important;
+                transform: none !important;
             }}
 
-            section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {{
-                background-color: rgba(99, 102, 241, 0.22);
-                border-color: rgba(129, 140, 248, 0.45);
+            section[data-testid="stSidebar"] .stButton > button[kind="primary"],
+            section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {{
+                background: linear-gradient(90deg, rgba(99, 102, 241, 0.34), rgba(99, 102, 241, 0.14)) !important;
+                border: 1px solid rgba(129, 140, 248, 0.35) !important;
+                border-left: 3px solid #818CF8 !important;
                 color: #FFFFFF !important;
-                font-weight: 600;
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+                font-weight: 600 !important;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
             }}
 
-            section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {{
-                display: none;
+            section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover,
+            section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover {{
+                background-color: rgba(99, 102, 241, 0.36) !important;
+                transform: none !important;
             }}
 
             /* Surfaces: Forms & Tables */
             div[data-testid="stForm"] {{
                 background-color: {SURFACE};
-                border: 1px solid {BORDER};
-                border-radius: 14px;
-                padding: 1.25rem 1.35rem;
-                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04);
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 16px;
+                padding: 20px;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
             }}
 
             div[data-testid="stDataFrame"] {{
                 background-color: {SURFACE};
-                border: 1px solid {BORDER};
-                border-radius: 14px;
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 16px;
                 overflow: hidden;
-                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04);
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
             }}
 
             button[data-baseweb="tab"] {{
@@ -205,6 +256,12 @@ def inject_custom_css() -> None:
             }}
 
             /* Buttons */
+            .stButton > button,
+            .stFormSubmitButton > button,
+            .stDownloadButton > button {{
+                white-space: nowrap !important;
+            }}
+
             .stButton > button[kind="primary"],
             .stFormSubmitButton > button[kind="primary"],
             button[data-testid="stBaseButton-primary"],
@@ -213,17 +270,20 @@ def inject_custom_css() -> None:
                 border: 1px solid {ACCENT_INDIGO} !important;
                 color: #FFFFFF !important;
                 border-radius: 12px;
-                font-weight: 600;
+                font-weight: 700 !important;
                 padding: 0.5rem 1.15rem;
-                box-shadow: 0 1px 3px rgba(99, 102, 241, 0.25);
+                box-shadow: 0 2px 8px rgba(99, 102, 241, 0.30);
                 transition: all 0.16s ease;
             }}
 
             .stButton > button[kind="primary"] *,
             .stFormSubmitButton > button[kind="primary"] *,
             button[data-testid="stBaseButton-primary"] *,
-            button[data-testid="stBaseButton-primaryFormSubmit"] * {{
+            button[data-testid="stBaseButton-primaryFormSubmit"] *,
+            button[data-testid="stBaseButton-primary"] p,
+            button[data-testid="stBaseButton-primary"] span {{
                 color: #FFFFFF !important;
+                font-weight: 700 !important;
             }}
 
             .stButton > button[kind="primary"]:hover,
@@ -253,22 +313,44 @@ def inject_custom_css() -> None:
                 color: {PRIMARY_NAVY};
             }}
 
+            /* Seamless Search Bar & Inputs with Indigo Focus Ring */
+            div[data-testid="stTextInput"] div[data-baseweb="input"] {{
+                background-color: {SURFACE} !important;
+                border: 1px solid rgba(15, 23, 42, 0.10) !important;
+                border-radius: 12px !important;
+                min-height: 42px;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+                transition: border-color 0.16s ease, box-shadow 0.16s ease;
+            }}
+
+            div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {{
+                border-color: {ACCENT_INDIGO} !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16) !important;
+            }}
+
             /* EDUVANCE Top Bar */
             .eduvance-topbar {{
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 background-color: {SURFACE};
-                border: 1px solid {BORDER};
-                border-radius: 14px;
-                padding: 0.8rem 1.25rem;
-                margin-bottom: 1.1rem;
-                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04);
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 16px;
+                padding: 14px 20px;
+                margin-bottom: 12px;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
                 animation: fadeInUp 0.2s ease-out;
             }}
 
+            .topbar-left {{
+                display: flex;
+                align-items: baseline;
+                gap: 0.55rem;
+                flex-wrap: wrap;
+            }}
+
             .topbar-crumb {{
-                font-size: 0.74rem;
+                font-size: 0.76rem;
                 font-weight: 600;
                 color: {TEXT_MUTED};
                 text-transform: uppercase;
@@ -276,10 +358,10 @@ def inject_custom_css() -> None:
             }}
 
             .topbar-title {{
-                font-size: 1.28rem;
+                font-size: 1.18rem;
                 font-weight: 700;
                 color: {PRIMARY_NAVY};
-                margin: 0.1rem 0 0 0;
+                margin: 0;
             }}
 
             .topbar-right {{
@@ -326,22 +408,55 @@ def inject_custom_css() -> None:
                 justify-content: center;
             }}
 
-            /* Cards */
+            /* Cards & Chart Containers (Linear / Stripe aesthetic) */
             .saas-card {{
                 background-color: {SURFACE};
-                border: 1px solid {BORDER};
-                border-radius: 14px;
-                padding: 1.15rem 1.25rem;
-                box-shadow: 0 1px 2px rgba(23, 37, 84, 0.04), 0 4px 12px rgba(23, 37, 84, 0.02);
-                margin-bottom: 0.85rem;
-                transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 16px;
+                padding: 20px;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+                margin-bottom: 16px;
+                transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
                 animation: fadeInUp 0.24s ease-out;
             }}
 
             .saas-card:hover {{
                 transform: translateY(-2px);
-                border-color: rgba(99, 102, 241, 0.38);
-                box-shadow: 0 8px 20px rgba(23, 37, 84, 0.07);
+                border-color: rgba(99, 102, 241, 0.32);
+                box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+            }}
+
+            div[data-testid="stPlotlyChart"] {{
+                background-color: {SURFACE};
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                border-radius: 16px;
+                padding: 8px 4px;
+                overflow: hidden;
+                box-sizing: border-box;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+                margin-bottom: 16px;
+            }}
+
+            .kpi-grid {{
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 16px;
+                margin-top: 12px;
+                margin-bottom: 20px;
+            }}
+
+            .kpi-grid .saas-card {{
+                margin-bottom: 0;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }}
+
+            @media (max-width: 900px) {{
+                .kpi-grid {{
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }}
             }}
 
             .kpi-header {{
@@ -349,22 +464,22 @@ def inject_custom_css() -> None:
                 justify-content: space-between;
                 align-items: center;
                 gap: 0.4rem;
-                margin-bottom: 0.45rem;
+                margin-bottom: 10px;
             }}
 
             .kpi-label {{
-                font-size: 0.72rem;
+                font-size: 11px;
                 font-weight: 600;
                 text-transform: uppercase;
-                letter-spacing: 0.04em;
+                letter-spacing: 0.05em;
                 color: {TEXT_MUTED};
                 min-width: 0;
             }}
 
             .kpi-icon-box {{
-                width: 32px;
-                height: 32px;
-                border-radius: 9px;
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -372,26 +487,29 @@ def inject_custom_css() -> None:
             }}
 
             .kpi-value {{
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
                 font-variant-numeric: tabular-nums;
-                font-size: clamp(1.25rem, 1.75vw, 1.72rem);
+                font-size: 30px;
                 font-weight: 700;
                 color: {PRIMARY_NAVY};
-                line-height: 1.2;
+                line-height: 1.15;
+                letter-spacing: -0.02em;
                 white-space: nowrap;
             }}
 
             .kpi-sub {{
-                font-size: 0.80rem;
+                font-size: 13px;
                 color: {TEXT_MUTED};
                 font-weight: 500;
-                margin-top: 0.35rem;
+                margin-top: 6px;
             }}
 
             .section-title {{
-                font-size: 1.02rem;
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                font-size: 15px;
                 font-weight: 700;
                 color: {PRIMARY_NAVY};
-                margin: 0.65rem 0 0.75rem 0;
+                margin: 16px 0 10px 0;
             }}
 
             .status-badge {{
@@ -502,6 +620,10 @@ def render_topbar(
     warning_count: int = 0,
 ) -> None:
     """Render the polished EDUVANCE top navigation header."""
+    current_user = st.session_state.get("current_user") or {}
+    user_name = current_user.get("name", "Shreyas A G")
+    user_initials = current_user.get("initials", "SA")
+
     bell_svg = lucide_icon(
         "bell", size=15, color=WARNING if warning_count > 0 else TEXT_MUTED
     )
@@ -515,16 +637,16 @@ def render_topbar(
 
     st.markdown(
         f'<div class="eduvance-topbar">'
-        f'<div>'
-        f'<div class="topbar-crumb">{html.escape(breadcrumb)}</div>'
-        f'<div class="topbar-title">{html.escape(title)}</div>'
+        f'<div class="topbar-left">'
+        f'<span class="topbar-crumb">{html.escape(breadcrumb)} —</span>'
+        f'<span class="topbar-title">{html.escape(title)}</span>'
         f"</div>"
         f'<div class="topbar-right">'
         f'<span class="notif-pill" style="background-color:{notif_bg};border-color:{notif_border};">'
         f"{bell_svg}<span>{html.escape(notif_text)}</span></span>"
         f'<span class="profile-chip">'
-        f'<span class="profile-avatar">SA</span>'
-        f'<span style="font-size:0.80rem;font-weight:600;color:{PRIMARY_NAVY};">Shreyas A G</span>'
+        f'<span class="profile-avatar">{html.escape(user_initials)}</span>'
+        f'<span style="font-size:0.80rem;font-weight:600;color:{PRIMARY_NAVY};">{html.escape(user_name)}</span>'
         f"</span>"
         f"</div>"
         f"</div>",
@@ -557,7 +679,7 @@ def render_kpi_card(
     icon_svg = lucide_icon(icon, size=18, color=accent_color) if icon in _LUCIDE_PATHS else html.escape(icon)
     sub_html = f'<div class="kpi-sub">{html.escape(subtext)}</div>' if subtext else ""
     st.markdown(
-        f'<div class="saas-card" style="border-top:3px solid {accent_color};">'
+        f'<div class="saas-card">'
         f'<div class="kpi-header">'
         f'<div class="kpi-label">{html.escape(label)}</div>'
         f'<span class="kpi-icon-box" style="background-color:{icon_bg};">{icon_svg}</span>'

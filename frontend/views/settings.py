@@ -45,6 +45,9 @@ def render(client: TuitionAPIClient) -> None:
         <div class="saas-card">
             <div class="section-title" style="margin-top:0;">API Documentation & Architecture</div>
             <p style="margin-bottom:0.4rem;color:#475569;font-size:0.92rem;">
+                <strong>Active Endpoint:</strong> <code>{current_url}</code>
+            </p>
+            <p style="margin-bottom:0.4rem;color:#475569;font-size:0.92rem;">
                 <strong>Swagger UI:</strong>
                 <a href="{current_url}/docs" target="_blank">{current_url}/docs</a>
             </p>

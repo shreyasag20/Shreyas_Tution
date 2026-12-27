@@ -57,13 +57,12 @@ TUTION_MANAGER/
 │       └── dashboard.py         # /dashboard/stats & /reports endpoints
 ├── frontend/
 │   ├── __init__.py
-│   ├── app.py                   # Streamlit entry point & sidebar navigation
+│   ├── app.py                   # Streamlit entry point, auth gate & navigation
 │   ├── api_client.py            # HTTP client for FastAPI (no direct SQLite)
-│   ├── theme.py                 # SaaS design system & reusable UI components
-│   ├── pages/
-│   │   └── __init__.py
+│   ├── theme.py                 # EDUVANCE SaaS design system & Lucide icons
 │   └── views/
 │       ├── __init__.py
+│       ├── login.py             # Sign In & Create Account interface
 │       ├── dashboard.py
 │       ├── enrollments.py
 │       ├── student_details.py
@@ -72,8 +71,12 @@ TUTION_MANAGER/
 │       ├── fees.py
 │       ├── reports.py
 │       └── settings.py
-├── data/
-│   └── .gitkeep                 # SQLite DB stored here (gitignored)
+├── docs/
+│   ├── PROJECT_REPORT.md        # Complete 12-chapter project report
+│   ├── EDUVANCE_Project_Report.rtf # Word-formatted report (14pt/12pt/1.5)
+│   ├── generate_report_docx.py  # Script to export .docx report
+│   └── screenshots/
+│       └── app_preview.png      # Verified UI screenshot
 ├── prompts/
 │   └── ai_prompts.md            # Development prompts & error-fix log
 ├── tests/
@@ -81,6 +84,7 @@ TUTION_MANAGER/
 │   ├── test_database.py
 │   ├── test_api.py
 │   └── test_audit.py
+├── tuition.db                   # SQLite database (auto-created on startup)
 ├── .gitignore
 ├── requirements.txt
 └── README.md

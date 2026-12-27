@@ -26,11 +26,11 @@ from frontend.theme import (
 )
 
 
-def _style_plotly_fig(fig: go.Figure, height: int = 320) -> go.Figure:
+def _style_plotly_fig(fig: go.Figure, height: int = 265, integer_y: bool = True, max_y: int | None = None) -> go.Figure:
     """Apply consistent EDUVANCE Linear/Stripe chart styling."""
     fig.update_layout(
         height=height,
-        margin=dict(l=14, r=14, t=34, b=14),
+        margin=dict(l=20, r=20, t=34, b=16),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         font=dict(family="Inter, sans-serif", color="#0F172A", size=12),
@@ -38,7 +38,12 @@ def _style_plotly_fig(fig: go.Figure, height: int = 320) -> go.Figure:
         transition={"duration": 350, "easing": "cubic-in-out"},
     )
     fig.update_xaxes(showgrid=False, linecolor="#E2E8F0")
-    fig.update_yaxes(gridcolor="#F1F5F9", zerolinecolor="#E2E8F0")
+    yaxis_cfg: dict[str, Any] = {"gridcolor": "#F1F5F9", "zerolinecolor": "#E2E8F0"}
+    if integer_y:
+        yaxis_cfg["tickformat"] = "d"
+        if max_y is not None and max_y <= 10:
+            yaxis_cfg["dtick"] = 1
+    fig.update_yaxes(**yaxis_cfg)
     return fig
 
 
@@ -64,7 +69,8 @@ def _render_enrollment_trend(stats: dict[str, Any]) -> None:
         fill="tozeroy",
         fillcolor="rgba(99, 102, 241, 0.10)",
     )
-    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
+    max_adm = int(df["admissions"].max()) if not df.empty else 0
+    st.plotly_chart(_style_plotly_fig(fig, max_y=max_adm), width="stretch")
 
 
 def _render_subject_distribution(stats: dict[str, Any]) -> None:
@@ -91,7 +97,8 @@ def _render_subject_distribution(stats: dict[str, Any]) -> None:
             name="Active" if t.name == "enrolled_count" else "Total"
         )
     )
-    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
+    max_subj = int(df[["enrolled_count", "total_enrollments"]].max().max()) if not df.empty else 0
+    st.plotly_chart(_style_plotly_fig(fig, max_y=max_subj), width="stretch")
 
 
 def _render_batch_occupancy(stats: dict[str, Any]) -> None:
@@ -102,6 +109,14 @@ def _render_batch_occupancy(stats: dict[str, Any]) -> None:
         return
 
     df = pd.DataFrame(batches)
+    avail_colors = [
+        "#FDE68A" if row["enrolled_count"] == 0 else "#C7D2FE"
+        for _, row in df.iterrows()
+    ]
+    avail_labels = [
+        "0 active (Open)" if row["enrolled_count"] == 0 else f"{row['available_seats']} open"
+        for _, row in df.iterrows()
+    ]
     fig = go.Figure(
         data=[
             go.Bar(
@@ -114,12 +129,22 @@ def _render_batch_occupancy(stats: dict[str, Any]) -> None:
                 name="Available Seats",
                 x=df["batch_name"],
                 y=df["available_seats"],
-                marker_color="#C7D2FE",
+                marker_color=avail_colors,
+                text=avail_labels,
+                textposition="inside",
+                textfont=dict(color="#172554", size=11),
             ),
         ]
     )
     fig.update_layout(barmode="stack", xaxis_title="Batch", yaxis_title="Seats")
-    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
+    max_seats = int(df["seat_limit"].max()) if not df.empty else 0
+    st.plotly_chart(_style_plotly_fig(fig, max_y=max_seats), width="stretch")
+
+    zero_batches = [b["batch_name"] for b in batches if b["enrolled_count"] == 0]
+    if zero_batches:
+        st.caption(
+            f"Open / Needs Enrollment (0 active students): {', '.join(zero_batches)}"
+        )
 
 
 def _render_status_donut(stats: dict[str, Any]) -> None:
@@ -146,39 +171,62 @@ def _render_status_donut(stats: dict[str, Any]) -> None:
         },
     )
     fig.update_traces(textposition="inside", textinfo="percent+value")
-    st.plotly_chart(_style_plotly_fig(fig), width="stretch")
+    st.plotly_chart(_style_plotly_fig(fig, integer_y=False), width="stretch")
 
 
 def render(client: TuitionAPIClient) -> None:
     today_str = datetime.now().strftime("%A, %B %d, %Y")
     cal_svg = lucide_icon("calendar", size=14, color=TEXT_MUTED)
+    current_user = st.session_state.get("current_user") or {}
+    first_name = current_user.get("name", "Shreyas").split()[0]
 
-    w_col, a_col = st.columns([3.2, 2.0])
-    with w_col:
-        st.markdown(
-            f'<div class="saas-card" style="padding:1rem 1.25rem;">'
-            f'<div style="font-size:1.15rem;font-weight:700;color:{PRIMARY_NAVY};">Welcome back, Shreyas</div>'
-            f'<div style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;color:{TEXT_MUTED};margin-top:0.2rem;">'
-            f"{cal_svg}<span>{html.escape(today_str)} · Live telemetry from FastAPI</span>"
-            f"</div>"
-            f"</div>",
-            unsafe_allow_html=True,
-        )
-    with a_col:
-        b1, b2, b3 = st.columns(3)
-        with b1:
-            if st.button("➕ Enroll", type="primary", width="stretch"):
-                st.session_state["sub_page"] = None
-                st.session_state["pending_nav_page"] = "Add Enrollment"
-                st.rerun()
-        with b2:
-            if st.button("👥 Students", width="stretch"):
-                st.session_state["sub_page"] = None
-                st.session_state["pending_nav_page"] = "Students"
-                st.rerun()
-        with b3:
-            if st.button("🔄 Refresh", width="stretch"):
-                st.rerun()
+    # Full-width greeting strip
+    st.markdown(
+        f'<div class="saas-card" style="padding:0.85rem 1.25rem;margin-bottom:0.65rem;'
+        f'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">'
+        f'<div style="font-size:1.12rem;font-weight:700;color:{PRIMARY_NAVY};">Welcome back, {html.escape(first_name)}</div>'
+        f'<div style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;color:{TEXT_MUTED};">'
+        f"{cal_svg}<span>{html.escape(today_str)}</span>"
+        f"</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+    # Row 1: Dashboard View Switcher | Row 2: Full-width Quick Action Bar (zero truncation)
+    active_section = st.segmented_control(
+        "Dashboard View",
+        ["All", "Analytics", "Fees & Activity"],
+        default="All",
+        label_visibility="collapsed",
+        key="dashboard_menu_section",
+    )
+    if active_section is None:
+        active_section = "All"
+
+    m1, m2, m3, m4, m5 = st.columns(5, gap="small")
+    with m1:
+        if st.button("+ Enroll", type="primary", width="stretch"):
+            st.session_state["sub_page"] = None
+            st.session_state["pending_nav_page"] = "Add Enrollment"
+            st.rerun()
+    with m2:
+        if st.button("👥 Students", width="stretch"):
+            st.session_state["sub_page"] = None
+            st.session_state["pending_nav_page"] = "Students"
+            st.rerun()
+    with m3:
+        if st.button("💳 Fees", width="stretch"):
+            st.session_state["sub_page"] = None
+            st.session_state["pending_nav_page"] = "Fee Management"
+            st.rerun()
+    with m4:
+        if st.button("🗂️ Batches", width="stretch"):
+            st.session_state["sub_page"] = None
+            st.session_state["pending_nav_page"] = "Batches"
+            st.rerun()
+    with m5:
+        if st.button("🔄 Refresh", width="stretch"):
+            st.rerun()
 
     try:
         with st.spinner("Loading live dashboard metrics..."):
@@ -188,64 +236,27 @@ def render(client: TuitionAPIClient) -> None:
         st.error(f"Failed to load dashboard data: {exc}")
         return
 
-    # 6 KPI Cards
-    k1, k2, k3 = st.columns(3)
-    with k1:
-        render_kpi_card(
-            "Total Students",
-            str(stats["total_enrollments"]),
-            "All recorded enrollments",
-            icon="users",
-            accent_color=PRIMARY_NAVY,
-            icon_bg="#EFF6FF",
-        )
-    with k2:
-        render_kpi_card(
-            "Active Enrollments",
-            str(stats["enrolled_count"]),
-            f"Across {stats['total_batches']} active batches",
-            icon="graduation-cap",
-            accent_color=ACCENT_INDIGO,
-            icon_bg="#EEF2FF",
-        )
-    with k3:
-        render_kpi_card(
-            "Completed Students",
-            str(stats["completed_count"]),
-            "Finished course track",
-            icon="check-circle-2",
-            accent_color=SUCCESS,
-            icon_bg="#ECFDF5",
-        )
-
-    k4, k5, k6 = st.columns(3)
-    with k4:
-        render_kpi_card(
-            "Dropped Students",
-            str(stats["dropped_count"]),
-            "Released batch seats",
-            icon="user-x",
-            accent_color=DANGER,
-            icon_bg="#FEF2F2",
-        )
-    with k5:
-        render_kpi_card(
-            "Total Fee Collection",
-            f"₹{stats['total_collected_fees']:,.2f}",
-            f"Pending: ₹{stats['total_pending_fees']:,.2f}",
-            icon="wallet",
-            accent_color=SUCCESS,
-            icon_bg="#ECFDF5",
-        )
-    with k6:
-        render_kpi_card(
-            "Available Seats",
-            f"{stats['total_available_seats']} / {stats['total_seat_capacity']}",
-            "Open capacity across batches",
-            icon="armchair",
-            accent_color=WARNING,
-            icon_bg="#FFFBEB",
-        )
+    # Compact 6-item Responsive KPI Grid (6-across on desktop, auto-wraps cleanly on smaller widths)
+    kpi_items = [
+        ("Total", str(stats["total_enrollments"]), "Students", "users", PRIMARY_NAVY, "#EFF6FF"),
+        ("Active", str(stats["enrolled_count"]), f"{stats['total_batches']} batches", "graduation-cap", ACCENT_INDIGO, "#EEF2FF"),
+        ("Completed", str(stats["completed_count"]), "Graduated", "check-circle-2", SUCCESS, "#ECFDF5"),
+        ("Dropped", str(stats["dropped_count"]), "Released seats", "user-x", DANGER, "#FEF2F2"),
+        ("Collected", f"₹{stats['total_collected_fees']:,.0f}", f"Due: ₹{stats['total_pending_fees']:,.0f}", "wallet", SUCCESS, "#ECFDF5"),
+        ("Open Seats", f"{stats['total_available_seats']}/{stats['total_seat_capacity']}", "Capacity left", "armchair", WARNING, "#FFFBEB"),
+    ]
+    kpi_cards_html = "".join(
+        f'<div class="saas-card">'
+        f'<div class="kpi-header">'
+        f'<div class="kpi-label">{html.escape(lbl)}</div>'
+        f'<span class="kpi-icon-box" style="background-color:{ibg};">{lucide_icon(icn, size=18, color=col)}</span>'
+        f"</div>"
+        f'<div class="kpi-value">{html.escape(val)}</div>'
+        f'<div class="kpi-sub">{html.escape(sub)}</div>'
+        f"</div>"
+        for lbl, val, sub, icn, col, ibg in kpi_items
+    )
+    st.markdown(f'<div class="kpi-grid">{kpi_cards_html}</div>', unsafe_allow_html=True)
 
     # Batch Capacity Warnings
     warnings = stats.get("capacity_warnings", [])
@@ -264,20 +275,22 @@ def render(client: TuitionAPIClient) -> None:
                 )
 
     # 4 Interactive Charts
-    c1, c2 = st.columns(2, gap="large")
-    with c1:
-        _render_enrollment_trend(stats)
-    with c2:
-        _render_subject_distribution(stats)
+    if active_section in ("All", "Analytics"):
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            _render_enrollment_trend(stats)
+        with c2:
+            _render_subject_distribution(stats)
 
-    c3, c4 = st.columns(2, gap="large")
-    with c3:
-        _render_batch_occupancy(stats)
-    with c4:
-        _render_status_donut(stats)
+        c3, c4 = st.columns(2, gap="large")
+        with c3:
+            _render_batch_occupancy(stats)
+        with c4:
+            _render_status_donut(stats)
 
     # Recent Student Registrations & Fee Collection Summary
-    col_reg, col_fee = st.columns([1.35, 1.0], gap="large")
+    if active_section in ("All", "Fees & Activity"):
+        col_reg, col_fee = st.columns([1.35, 1.0], gap="large")
 
     with col_reg:
         st.markdown('<div class="section-title">Recent Student Registrations</div>', unsafe_allow_html=True)
@@ -312,26 +325,32 @@ def render(client: TuitionAPIClient) -> None:
         st.markdown('<div class="section-title">Fee Collection Summary</div>', unsafe_allow_html=True)
         expected = stats["total_expected_fees"]
         collected = stats["total_collected_fees"]
+        refunded = stats["total_refunded_fees"]
+        net_collected = max(collected - refunded, 0.0)
         collection_pct = round((collected / expected) * 100, 1) if expected > 0 else 0.0
         st.markdown(
             f'<div class="saas-card">'
-            f'<div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">'
-            f'<span style="color:{TEXT_MUTED};">Expected Fees</span><strong>₹{expected:,.2f}</strong></div>'
-            f'<div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">'
-            f'<span style="color:{TEXT_MUTED};">Collected</span><strong style="color:{SUCCESS};">₹{collected:,.2f}</strong></div>'
-            f'<div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">'
-            f'<span style="color:{TEXT_MUTED};">Outstanding</span><strong style="color:{WARNING};">₹{stats["total_pending_fees"]:,.2f}</strong></div>'
-            f'<div style="display:flex;justify-content:space-between;margin-bottom:0.55rem;">'
-            f'<span style="color:{TEXT_MUTED};">Refunded</span><strong>₹{stats["total_refunded_fees"]:,.2f}</strong></div>'
-            f'<div style="font-size:0.81rem;color:{ACCENT_INDIGO};font-weight:600;">Collection Rate: {collection_pct}%</div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;margin-bottom:0.45rem;">'
+            f'<span style="color:{TEXT_MUTED};min-width:0;">Expected Fees</span><strong style="white-space:nowrap;flex-shrink:0;">₹{expected:,.2f}</strong></div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;margin-bottom:0.45rem;">'
+            f'<span style="color:{TEXT_MUTED};min-width:0;">Collected (Gross)</span><strong style="color:{SUCCESS};white-space:nowrap;flex-shrink:0;">₹{collected:,.2f}</strong></div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;margin-bottom:0.45rem;">'
+            f'<span style="color:{TEXT_MUTED};min-width:0;">Outstanding Balance</span><strong style="color:{WARNING};white-space:nowrap;flex-shrink:0;">₹{stats["total_pending_fees"]:,.2f}</strong></div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;margin-bottom:0.45rem;">'
+            f'<span style="color:{TEXT_MUTED};min-width:0;">Refunded (Dropped)</span><strong style="color:{DANGER};white-space:nowrap;flex-shrink:0;">₹{refunded:,.2f}</strong></div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;margin-bottom:0.55rem;padding-top:0.45rem;border-top:1px solid #E2E8F0;">'
+            f'<span style="color:{PRIMARY_NAVY};font-weight:600;min-width:0;">Net Collected</span><strong style="white-space:nowrap;flex-shrink:0;">₹{net_collected:,.2f}</strong></div>'
+            f'<div style="font-size:0.80rem;color:{ACCENT_INDIGO};font-weight:600;margin-bottom:0.4rem;">Gross Collection Rate: {collection_pct}%</div>'
+            f'<div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;">'
+            f'<div style="width:{min(max(collection_pct, 0.0), 100.0)}%;height:100%;background:linear-gradient(90deg,{PRIMARY_NAVY},{ACCENT_INDIGO});border-radius:999px;"></div>'
+            f"</div>"
             f"</div>",
             unsafe_allow_html=True,
         )
-        st.progress(min(max(collection_pct / 100.0, 0.0), 1.0))
 
         if recent_payments:
             st.markdown('<div class="section-title">Latest Fee Activity</div>', unsafe_allow_html=True)
-            for pay in recent_payments[:3]:
+            for pay in recent_payments[:5]:
                 badge = render_status_badge(pay["payment_status"])
                 st.markdown(
                     f'<div class="saas-card" style="padding:0.72rem 1rem;margin-bottom:0.45rem;">'
@@ -343,3 +362,7 @@ def render(client: TuitionAPIClient) -> None:
                     f"</div></div>",
                     unsafe_allow_html=True,
                 )
+            if st.button("View all in Fee Management →", width="stretch"):
+                st.session_state["sub_page"] = None
+                st.session_state["pending_nav_page"] = "Fee Management"
+                st.rerun()

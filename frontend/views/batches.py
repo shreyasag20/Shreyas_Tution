@@ -75,12 +75,14 @@ def render(client: TuitionAPIClient) -> None:
                     f'<div><div style="font-size:0.70rem;color:{TEXT_MUTED};text-transform:uppercase;">Available</div>'
                     f'<div style="font-weight:700;color:{top_color};">{avail}</div></div>'
                     f"</div>"
-                    f'<div style="font-size:0.78rem;color:{TEXT_MUTED};margin-top:0.7rem;font-weight:600;">'
+                    f'<div style="font-size:0.78rem;color:{TEXT_MUTED};margin-top:0.7rem;margin-bottom:0.35rem;font-weight:600;">'
                     f"Occupancy: {occ}%</div>"
+                    f'<div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;">'
+                    f'<div style="width:{min(max(occ, 0.0), 100.0)}%;height:100%;background:linear-gradient(90deg,{PRIMARY_NAVY},{ACCENT_INDIGO});border-radius:999px;"></div>'
+                    f"</div>"
                     f"</div>",
                     unsafe_allow_html=True,
                 )
-                st.progress(min(max(occ / 100.0, 0.0), 1.0))
 
     st.divider()
     col_create, col_manage = st.columns(2, gap="large")

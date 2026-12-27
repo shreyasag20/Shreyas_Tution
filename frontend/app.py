@@ -19,6 +19,7 @@ from frontend.views import (
     dashboard,
     enrollments,
     fees,
+    login,
     reports,
     settings,
     student_details,
@@ -38,6 +39,11 @@ if "flash_toast" in st.session_state:
 
 if "api_base_url" not in st.session_state:
     st.session_state["api_base_url"] = DEFAULT_API_URL
+
+# Authentication Gate
+if not st.session_state.get("authenticated", False):
+    login.render_login()
+    st.stop()
 
 client = TuitionAPIClient(st.session_state["api_base_url"])
 
@@ -60,8 +66,7 @@ if "pending_nav_page" in st.session_state:
 if "nav_page" not in st.session_state or st.session_state["nav_page"] not in nav_names:
     st.session_state["nav_page"] = "Dashboard"
 
-# Check if user drilled into Student Details sub-page
-active_view = st.session_state.get("sub_page") or st.session_state["nav_page"]
+current_nav = st.session_state["nav_page"]
 
 with st.sidebar:
     logo_svg = lucide_icon("graduation-cap", size=20, color="#FFFFFF")
@@ -76,17 +81,17 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    def _on_nav_change() -> None:
-        st.session_state["sub_page"] = None
-
-    selected_nav = st.radio(
-        "Navigation",
-        nav_names,
-        key="nav_page",
-        on_change=_on_nav_change,
-        format_func=lambda name: f"{dict(SIDEBAR_NAV)[name]}  {name}",
-        label_visibility="collapsed",
-    )
+    for name, icon_emoji in SIDEBAR_NAV:
+        is_active = (current_nav == name) and (st.session_state.get("sub_page") is None)
+        if st.button(
+            f"{icon_emoji}  {name}",
+            key=f"sidebar_nav_{name}",
+            type="primary" if is_active else "secondary",
+            width="stretch",
+        ):
+            st.session_state["sub_page"] = None
+            st.session_state["nav_page"] = name
+            st.rerun()
 
     st.divider()
     api_online = False
@@ -112,9 +117,15 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
 
-    st.caption(f"Endpoint: `{st.session_state['api_base_url']}`")
+    st.markdown("<div style='height:0.5rem'></div>", unsafe_allow_html=True)
+    if st.button("🚪  Sign Out", key="sidebar_sign_out", type="secondary", width="stretch"):
+        st.session_state["authenticated"] = False
+        st.session_state["current_user"] = None
+        st.session_state["sub_page"] = None
+        st.session_state["nav_page"] = "Dashboard"
+        st.rerun()
 
-active_view = st.session_state.get("sub_page") or selected_nav
+active_view = st.session_state.get("sub_page") or st.session_state["nav_page"]
 
 BREADCRUMB_MAP = {
     "Dashboard": "EDUVANCE / Overview",
@@ -133,18 +144,27 @@ render_topbar(
     warning_count=warning_count,
 )
 
-# Topbar quick global search bar
-q_col1, q_col2 = st.columns([4.5, 1.2])
+# Topbar quick global search bar (submits immediately on Enter or button click)
+def _trigger_quick_search() -> None:
+    query = st.session_state.get("topbar_global_search", "")
+    if query.strip():
+        st.session_state["students_prefill_search"] = query.strip()
+        st.session_state["sub_page"] = None
+        st.session_state["pending_nav_page"] = "Students"
+
+
+q_col1, q_col2 = st.columns([4.4, 1.3], gap="small", vertical_alignment="center")
 with q_col1:
     global_search = st.text_input(
         "Quick Search",
         placeholder="Quick search students by name, phone, email, or subject...",
         label_visibility="collapsed",
         key="topbar_global_search",
+        on_change=_trigger_quick_search,
     )
 with q_col2:
     if st.button("🔎 Find Student", width="stretch"):
-        st.session_state["students_prefill_search"] = global_search
+        st.session_state["students_prefill_search"] = global_search.strip()
         st.session_state["sub_page"] = None
         st.session_state["pending_nav_page"] = "Students"
         st.rerun()
